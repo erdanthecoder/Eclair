@@ -1,0 +1,53 @@
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './lib/auth'
+import { Layout } from './components/Layout'
+import AuthPage from './pages/Auth'
+import MfaChallenge from './pages/MfaChallenge'
+import Home from './pages/Home'
+
+const Discover = lazy(() => import('./pages/Discover'))
+const Library = lazy(() => import('./pages/Library'))
+const Settings = lazy(() => import('./pages/Settings'))
+const ResourceView = lazy(() => import('./pages/ResourceView'))
+const Editor = lazy(() => import('./pages/Editor'))
+const ProfilePage = lazy(() => import('./pages/Profile'))
+const Support = lazy(() => import('./pages/Support'))
+const Owner = lazy(() => import('./pages/Owner'))
+const Revise = lazy(() => import('./pages/Revise'))
+const BookPage = lazy(() => import('./pages/Book'))
+
+const Loading = () => <div className="center-screen"><div className="spinner" /></div>
+
+export default function App() {
+  const { session, profile, loading, needsMfa, error } = useAuth()
+  if (loading) return <Loading />
+  if (!session) return <Routes><Route path="*" element={<AuthPage />} /></Routes>
+  if (needsMfa) return <MfaChallenge />
+  if (!profile) return (
+    <div className="center-screen"><div className="card" style={{ maxWidth: 420, textAlign: 'center' }}>
+      {error ? <><h2>Can't open your account</h2><p className="muted">{error}</p></> : <div className="spinner" style={{ margin: 'auto' }} />}
+    </div></div>
+  )
+  return (
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="discover" element={<Discover />} />
+          <Route path="library" element={<Library />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="create" element={<Editor />} />
+          <Route path="edit/:id" element={<Editor />} />
+          <Route path="r/:id" element={<ResourceView />} />
+          <Route path="u/:id" element={<ProfilePage />} />
+          <Route path="book/:id" element={<BookPage />} />
+          <Route path="revise" element={<Revise />} />
+          <Route path="support" element={<Support />} />
+          <Route path="owner" element={profile.is_owner ? <Owner /> : <Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  )
+}

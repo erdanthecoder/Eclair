@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="g" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6D5BFF"/>
+      <stop offset="0.55" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#0EA5A4"/>
+    </linearGradient>
+    <linearGradient id="s" x1="40" y1="8" x2="54" y2="22" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE29A"/>
+      <stop offset="1" stop-color="#FFB547"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#g)"/>
+  <!-- open book -->
+  <path d="M12 21.5c6.5-2.6 13-2.2 19 1.6v24.4c-6-3.6-12.5-4-19-1.6V21.5Z" fill="#fff" fill-opacity=".96"/>
+  <path d="M52 21.5c-6.5-2.6-13-2.2-19 1.6v24.4c6-3.6 12.5-4 19-1.6V21.5Z" fill="#fff" fill-opacity=".78"/>
+  <!-- E strokes on the left page -->
+  <path d="M17 28.2h9M17 33.6h7M17 39h9" stroke="#4F46E5" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- spark -->
+  <path d="M46 7.5l1.9 5.1 5.1 1.9-5.1 1.9L46 21.5l-1.9-5.1-5.1-1.9 5.1-1.9L46 7.5Z" fill="url(#s)"/>
+</svg>
