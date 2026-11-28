@@ -7,7 +7,7 @@ import { useToast } from '../components/Toast'
 type Ticket = { id: string; subject: string; message: string; status: string; reply: string; created_at: string }
 
 const FAQ = [
-  ['How do I get the blue "Teacher verified" check?', 'Go to Settings → Badges & verification and send a request with evidence of your teaching role (school, subject, a link to a staff page). The EduResource team reviews every request by hand.'],
+  ['How do I get the blue "Teacher verified" check?', 'Go to Settings → Badges & verification and send a request with evidence of your teaching role (school, subject, a link to a staff page). The RevisEdu team reviews every request by hand.'],
   ['What is the green check?', 'Verified creators: Go+ members who consistently publish many high-quality resources.'],
   ['How long does review take?', 'Standard accounts: 4–7 days. Go+ members: priority review in 1–3 days. Private resources never need review.'],
   ['Can I sell my resources?', 'Paid resources are coming soon. Creators will be able to set a price and get paid out securely.'],
@@ -37,7 +37,7 @@ export default function Support() {
 
   return (
     <div className="stack" style={{ maxWidth: 820, gap: 18 }}>
-      <div><h1><LifeBuoy size={26} style={{ verticalAlign: -4, color: 'var(--primary)' }} /> EduResource Support</h1><p className="muted">Questions, bugs, reports or verification help — we're here.</p></div>
+      <div><h1><LifeBuoy size={26} style={{ verticalAlign: -4, color: 'var(--primary)' }} /> RevisEdu Support</h1><p className="muted">Questions, bugs, reports or verification help — we're here.</p></div>
       <div className="card stack" style={{ gap: 4 }}>
         {FAQ.map(([q, a]) => (
           <details key={q} style={{ padding: '10px 4px', borderBottom: '1px solid var(--border)' }}>
@@ -58,7 +58,7 @@ export default function Support() {
           <div key={t.id} className="card stack" style={{ gap: 8 }}>
             <div className="row between"><b>{t.subject}</b><span className={`chip ${t.status === 'answered' ? 'success' : t.status === 'open' ? 'warn' : ''}`}>{t.status}</span></div>
             <p className="muted" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{t.message}</p>
-            {t.reply && <div style={{ borderLeft: '4px solid var(--primary)', padding: '6px 12px', background: 'var(--primary-soft)', borderRadius: '0 10px 10px 0', whiteSpace: 'pre-wrap' }}><b>EduResource Support:</b> {t.reply}</div>}
+            {t.reply && <div style={{ borderLeft: '4px solid var(--primary)', padding: '6px 12px', background: 'var(--primary-soft)', borderRadius: '0 10px 10px 0', whiteSpace: 'pre-wrap' }}><b>RevisEdu Support:</b> {t.reply}</div>}
           </div>
         ))}
       </>}

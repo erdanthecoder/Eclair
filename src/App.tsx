@@ -16,6 +16,7 @@ const Support = lazy(() => import('./pages/Support'))
 const Owner = lazy(() => import('./pages/Owner'))
 const Revise = lazy(() => import('./pages/Revise'))
 const BookPage = lazy(() => import('./pages/Book'))
+const GoPlus = lazy(() => import('./pages/GoPlus'))
 
 const Loading = () => <div className="center-screen"><div className="spinner" /></div>
 
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="book/:id" element={<BookPage />} />
           <Route path="revise" element={<Revise />} />
           <Route path="support" element={<Support />} />
+          <Route path="goplus" element={<GoPlus />} />
           <Route path="owner" element={profile.is_owner ? <Owner /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Route>

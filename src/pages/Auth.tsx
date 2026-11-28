@@ -68,7 +68,7 @@ export default function AuthPage() {
             <div><ShieldCheck /><span><b>Secure by default.</b> Authenticator app 2FA, private drafts, row-level security.</span></div>
           </div>
         </div>
-        <div className="faint" style={{ color: 'rgba(255,255,255,.7)' }}>© {new Date().getFullYear()} EduResource</div>
+        <div className="faint" style={{ color: 'rgba(255,255,255,.7)' }}>© {new Date().getFullYear()} RevisEdu</div>
       </section>
       <section className="auth-form">
         <div className="auth-box page-in">
