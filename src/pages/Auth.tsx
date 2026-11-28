@@ -58,21 +58,21 @@ export default function AuthPage() {
       <section className="auth-art">
         <div className="brand" style={{ marginBottom: 24 }}><Brand light /></div>
         <div>
-          <h1>Stop rereading. Start understanding.</h1>
-          <p>Verified explanations, formulas, quizzes and flashcards — then a revision plan built from exactly what you got wrong.</p>
+          <h1>Stop rereading.<br /><em>Start</em> <span className="hl">understanding.</span></h1>
+          <p>Verified explanations, quizzes and flashcards, plus a daily plan that knows what you're about to forget, what you're sure about but wrong, and when your exams are.</p>
           <StudyScene />
           <div className="feature-list">
             <div><BadgeCheck /><span><b>Teacher-verified resources.</b> Look for the blue check: real educators, reviewed content.</span></div>
-            <div><Brain /><span><b>Explain-it-back questions.</b> Write answers in your own words and see which key ideas you missed.</span></div>
-            <div><Layers /><span><b>Revision Mix.</b> Spaced-repetition flashcards plus every question you missed, in one session.</span></div>
-            <div><ShieldCheck /><span><b>Secure by default.</b> Authenticator app 2FA, private drafts, row-level security.</span></div>
+            <div><Brain /><span><b>Catches misconceptions.</b> Say how sure you are, and we flag the answers you were sure about but got wrong.</span></div>
+            <div><Layers /><span><b>Memory map.</b> See which subjects are fading, and fix them before the exam.</span></div>
+            <div><ShieldCheck /><span><b>Focus & exam modes.</b> Timed papers, distraction-free sessions, 2FA security.</span></div>
           </div>
         </div>
         <div className="faint" style={{ color: 'rgba(255,255,255,.7)' }}>© {new Date().getFullYear()} RevisEdu</div>
       </section>
       <section className="auth-form">
         <div className="auth-box page-in">
-          <h2 style={{ fontSize: '1.6rem' }}>{mode === 'signup' ? 'Create your account' : mode === 'signin' ? 'Welcome back' : 'Reset your password'}</h2>
+          <h1 style={{ fontSize: '2.2rem' }}>{mode === 'signup' ? <>Create your <em>account</em></> : mode === 'signin' ? <>Welcome <em>back</em></> : <>Reset <em>password</em></>}</h1>
           <p className="muted">{mode === 'signup' ? 'Free for every student and teacher.' : mode === 'signin' ? 'Sign in to keep revising.' : 'We will email you a secure link.'}</p>
 
           {mode !== 'reset' && <>

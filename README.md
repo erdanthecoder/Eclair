@@ -2,6 +2,15 @@
 
 Verified study resources, quizzes, flashcards and personal revision — built so students *understand*, not just reread.
 
+## What makes it different
+- **Today's plan:** built every day from your real data. It weighs how weak each subject is against how close its exam is.
+- **Memory map:** a strength score per subject that *fades over time* (a forgetting curve) unless you practise.
+- **Confidence-based questions:** say Sure / Think so / Guessing. Sure-but-wrong answers become *misconceptions* and go first; lucky guesses come back for revision.
+- **Exam mode:** shuffled, timed, no hints, full review. **Practice mode:** instant feedback.
+- **Focus mode:** a 25/5 timer that hides navigation; focus minutes count toward your streak.
+- **Notes → flashcards & questions:** turns "Term: definition" lines, bold terms and tables into cards and multiple-choice questions with realistic wrong answers.
+- **Visual modes:** Paper, Midnight, Chalkboard, Auto. **Command palette** with Ctrl/⌘+K. Keyboard shortcuts in quizzes and flashcards.
+
 ## Features
 - **Sign up** with Google or email (+ password reset). Optional **authenticator-app 2FA** (TOTP).
 - **4 tabs:** Home · Discover · My Resources · Settings, plus **RevisEdu Support** and an **Owner console**.
@@ -38,7 +47,7 @@ Config lives in `.env` (publishable Supabase key — safe in browsers; security 
 
 ## Database
 All tables are prefixed `edu_` so they don't clash with the other app in the same Supabase project.
-Migrations applied: `edu_core_schema`, `edu_fix_grants_and_guards`, `edu_block_anonymous`, `edu_images`
+Migrations applied: `edu_core_schema`, `edu_fix_grants_and_guards`, `edu_block_anonymous`, `edu_images`, `edu_smart_features`
 (see Supabase dashboard → Database → Migrations).
 
 ## One-time Supabase dashboard setup

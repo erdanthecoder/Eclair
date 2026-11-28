@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { logStudy } from '../lib/studylog'
 import { Sparkles, Layers, PenLine } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -13,7 +14,9 @@ export default function Revise() {
   const [cards, setCards] = useState<Flashcard[] | null>(null)
   const [prog, setProg] = useState<Record<string, Progress>>({})
   const [missed, setMissed] = useState<Question[] | null>(null)
-  const [tab, setTab] = useState<'cards' | 'missed'>('cards')
+  const [sp] = useSearchParams()
+  const [tab, setTab] = useState<'cards' | 'missed'>(sp.get('tab') === 'missed' ? 'missed' : 'cards')
+  const [misSet, setMisSet] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     if (!profile) return
@@ -40,13 +43,16 @@ export default function Revise() {
       setCards([...dueRows.map(r => r.card).filter(Boolean) as Flashcard[], ...fresh])
 
       // 3) missed questions: latest attempt per resource
-      const { data: att } = await supabase.from('edu_attempts').select('resource_id, missed, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(100)
-      const latest = new Map<string, string[]>()
-      for (const a of att ?? []) if (!latest.has(a.resource_id)) latest.set(a.resource_id, a.missed ?? [])
-      const ids = Array.from(latest.values()).flat().slice(0, 50)
+      const { data: att } = await supabase.from('edu_attempts').select('resource_id, missed, confident_wrong, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(150)
+      const latest = new Map<string, { missed: string[]; cw: string[] }>()
+      for (const a of att ?? []) if (!latest.has(a.resource_id)) latest.set(a.resource_id, { missed: a.missed ?? [], cw: a.confident_wrong ?? [] })
+      const mis = new Set(Array.from(latest.values()).flatMap(v => v.cw))
+      const ids = Array.from(new Set(Array.from(latest.values()).flatMap(v => [...v.cw, ...v.missed]))).slice(0, 50)
+      setMisSet(mis)
       if (ids.length) {
         const { data: q } = await supabase.from('edu_questions').select('*').in('id', ids)
-        setMissed((q ?? []) as Question[])
+        // misconceptions first: they are the most valuable to fix
+        setMissed(((q ?? []) as Question[]).sort((a, b) => Number(mis.has(b.id)) - Number(mis.has(a.id))))
       } else setMissed([])
     })()
   }, [profile])
@@ -57,15 +63,18 @@ export default function Revise() {
     missed.forEach(q => byRes.set(q.resource_id, [...(byRes.get(q.resource_id) ?? []), q]))
     const rows = Array.from(byRes.entries()).map(([rid, list]) => {
       const m = list.filter(q => res.missed.includes(q.id)).map(q => q.id)
-      return { user_id: profile.id, resource_id: rid, score: list.length - m.length, total: list.length, missed: m }
+      const cw = list.filter(q => res.confidentWrong.includes(q.id)).map(q => q.id)
+      return { user_id: profile.id, resource_id: rid, score: list.filter(q => !res.wrong.includes(q.id)).length, total: list.length, missed: m, confident_wrong: cw, mode: 'mix', seconds: null }
     })
     if (rows.length) await supabase.from('edu_attempts').insert(rows)
+    logStudy(profile.id, 'quiz', res.total)
   }
 
   return (
     <div className="stack" style={{ maxWidth: 820, gap: 18 }}>
       <div>
-        <h1><Sparkles size={26} style={{ verticalAlign: -4, color: 'var(--primary)' }} /> Revision Mix</h1>
+        <div className="eyebrow">Built from your mistakes</div>
+        <h1>Revision <em>Mix</em> <Sparkles size={26} style={{ verticalAlign: -2, color: 'var(--amber)' }} /></h1>
         <p className="muted">Built for you from flashcards that are due and every question you got wrong last time. Ten focused minutes beats an hour of rereading.</p>
       </div>
       <div className="tabs" style={{ alignSelf: 'flex-start' }}>
@@ -77,7 +86,10 @@ export default function Revise() {
         : <Flashcards cards={cards} progress={prog} />)}
       {tab === 'missed' && (missed === null ? <div className="spinner" /> : missed.length === 0
         ? <div className="empty"><PenLine /><div>No missed questions. Take a quiz on any resource to fill this up.</div></div>
-        : <Quiz questions={missed} onDone={onMixDone} />)}
+        : <>
+          {misSet.size > 0 && <div className="card row" style={{ borderLeft: '4px solid var(--coral)', padding: 14 }}><b>{misSet.size} misconception{misSet.size > 1 ? 's' : ''} first.</b><span className="muted">You were sure about these, so they're the most valuable to fix.</span></div>}
+          <Quiz questions={missed} onDone={onMixDone} allowExam={false} />
+        </>)}
     </div>
   )
 }

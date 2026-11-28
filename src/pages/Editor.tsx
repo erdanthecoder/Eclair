@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Plus, Trash2, Upload, FileText, Eye, PenLine, Save, Globe, Lock, Sigma, Zap, ImagePlus, X } from 'lucide-react'
+import { Plus, Trash2, Upload, FileText, Eye, PenLine, Save, Globe, Lock, Sigma, Zap, ImagePlus, X, Wand2 } from 'lucide-react'
 import { supabase, errMsg, safeName, publicUrl } from '../lib/supabase'
 import { SubjectCover } from '../components/Art'
+import { extractPairs, makeMcqs } from '../lib/autogen'
 import { useAuth } from '../lib/auth'
 import type { Book, FileRef, Resource, ResourceKind, Unit } from '../lib/types'
 import { KIND_LABEL, SUBJECTS } from '../lib/types'
@@ -101,6 +102,21 @@ export default function Editor() {
     toast('Picture added to your explanation')
   }
 
+  function genCards() {
+    const pairs = extractPairs(body)
+    const have = new Set(cards.map(c => c.front.trim().toLowerCase()))
+    const add = pairs.filter(p => !have.has(p.term.toLowerCase())).map(p => ({ front: p.term, back: p.def }))
+    if (!add.length) return toast(pairs.length ? 'All terms are already flashcards' : 'Write lines like "Term: definition", **bold term**: meaning, or a 2-column table', 'error')
+    setCards(c => [...c, ...add]); toast(`✦ ${add.length} flashcard${add.length > 1 ? 's' : ''} made from your notes`)
+  }
+  function genQuestions() {
+    const pairs = extractPairs(body)
+    if (pairs.length < 4) return toast('Need at least 4 "Term: definition" lines in your notes to build good questions', 'error')
+    const have = new Set(qs.map(q => q.prompt))
+    const add = makeMcqs(pairs).filter(m => !have.has(m.prompt)).map(m => ({ kind: 'mcq' as const, prompt: m.prompt, options: m.options, correct_index: m.correct_index, model_answer: '', keywords: '', explanation: m.explanation }))
+    setQs(q => [...q, ...add]); toast(`✦ ${add.length} questions made, with realistic wrong answers`)
+  }
+
   const updQ = (i: number, patch: Partial<QDraft>) => setQs(x => x.map((q, k) => (k === i ? { ...q, ...patch } : q)))
   const updC = (i: number, patch: Partial<CDraft>) => setCards(x => x.map((c, k) => (k === i ? { ...c, ...patch } : c)))
 
@@ -153,7 +169,7 @@ export default function Editor() {
   return (
     <div className="stack" style={{ maxWidth: 900, gap: 18 }}>
       <div className="row between wrap">
-        <h1>{id ? 'Edit resource' : 'Create a resource'}</h1>
+        <div><div className="eyebrow">{id ? 'Editing' : 'New'}</div><h1 style={{ margin: 0 }}>{id ? <>Edit <em>resource</em></> : <>Create a <em>resource</em></>}</h1></div>
         <button className="btn primary" onClick={save} disabled={busy}><Save /> {busy ? 'Saving…' : visibility === 'public' ? 'Save & submit' : 'Save'}</button>
       </div>
 
@@ -212,6 +228,7 @@ export default function Editor() {
       <div className="card stack">
         <div className="row between wrap"><h2 style={{ margin: 0 }}>Questions</h2>
           <div className="row">
+            <button className="btn sm primary" onClick={genQuestions} title="Builds multiple-choice questions from Term: definition lines in your notes"><Wand2 /> From my notes</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'mcq', prompt: '', options: ['', '', '', ''], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Multiple choice</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'written', prompt: '', options: [], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Explain-it-back</button>
           </div></div>
@@ -244,7 +261,8 @@ export default function Editor() {
       </div>
 
       <div className="card stack">
-        <div className="row between"><h2 style={{ margin: 0 }}>Flashcards</h2><button className="btn sm" onClick={() => setCards(x => [...x, { front: '', back: '' }])}><Plus /> Card</button></div>
+        <div className="row between wrap"><h2 style={{ margin: 0 }}>Flashcards</h2>
+          <div className="row"><button className="btn sm primary" onClick={genCards}><Wand2 /> From my notes</button><button className="btn sm" onClick={() => setCards(x => [...x, { front: '', back: '' }])}><Plus /> Card</button></div></div>
         {cards.map((c, i) => (
           <div key={i} className="editor-item">
             <div className="row between"><b>Card {i + 1}</b><button className="btn ghost sm" onClick={() => setCards(x => x.filter((_, k) => k !== i))}><Trash2 /></button></div>

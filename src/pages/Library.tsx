@@ -42,7 +42,7 @@ export default function Library() {
   return (
     <>
       <div className="row between wrap">
-        <div><h1><LibIcon size={26} style={{ verticalAlign: -4 }} /> My Resources</h1><p className="muted">Everything you've made — private revision, published guides, books and units.</p></div>
+        <div><div className="eyebrow">Everything you made</div><h1>My <em>resources</em></h1><p className="muted">Everything you've made — private revision, published guides, books and units.</p></div>
         <Link to="/create" className="btn primary"><Plus /> New resource</Link>
       </div>
       <div className="tabs" style={{ marginBottom: 18 }}>

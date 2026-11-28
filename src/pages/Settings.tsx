@@ -8,6 +8,9 @@ import { SUBJECTS } from '../lib/types'
 import { Avatar } from '../components/Avatar'
 import { BadgePills } from '../components/Badges'
 import { useToast } from '../components/Toast'
+import { ModeSwatches } from '../components/ModePicker'
+import { getMode, setMode, type Mode } from '../lib/modes'
+import { useFocus } from '../lib/focus'
 
 type Tab = 'profile' | 'security' | 'badges' | 'goplus' | 'appearance'
 
@@ -16,10 +19,11 @@ export default function Settings() {
   const tab = (sp.get('tab') as Tab) || 'profile'
   const NAV: [Tab, string, typeof User][] = [
     ['profile', 'Profile', User], ['security', 'Security', ShieldCheck], ['badges', 'Badges & verification', BadgeCheck],
-    ['goplus', 'RevisEdu Go+', Zap], ['appearance', 'Appearance', Palette],
+    ['goplus', 'RevisEdu Go+', Zap], ['appearance', 'Modes', Palette],
   ]
   return (
     <>
+      <div className="eyebrow">Make it yours</div>
       <h1>Settings</h1>
       <div className="settings-grid" style={{ marginTop: 16 }}>
         <nav className="settings-nav">
@@ -249,19 +253,18 @@ function GoPlus() {
 }
 
 function Appearance() {
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('edu-theme') || 'system' } catch { return 'system' } })
-  function pick(t: string) {
-    setTheme(t)
-    try { localStorage.setItem('edu-theme', t) } catch { /* ignore */ }
-    if (t === 'system') delete document.documentElement.dataset.theme
-    else document.documentElement.dataset.theme = t
-  }
+  const [mode, setM] = useState<Mode>(getMode)
+  const focus = useFocus()
   return (
-    <div className="card stack">
-      <h2 style={{ margin: 0 }}>Theme</h2>
-      <div className="tabs" style={{ alignSelf: 'flex-start' }}>
-        {['system', 'light', 'dark'].map(t => <button key={t} className={theme === t ? 'on' : ''} onClick={() => pick(t)}>{t[0].toUpperCase() + t.slice(1)}</button>)}
+    <>
+      <div className="card stack">
+        <div><h2 style={{ margin: 0 }}>Look</h2><p className="faint" style={{ margin: 0 }}>Pick how RevisEdu feels. Changes instantly on this device.</p></div>
+        <ModeSwatches value={mode} onPick={m => { setM(m); setMode(m) }} />
       </div>
-    </div>
+      <div className="card stack">
+        <div><h2 style={{ margin: 0 }}>Focus mode</h2><p className="faint" style={{ margin: 0 }}>25 minutes of distraction-free study (navigation hides), then a 5-minute break. Focus minutes count towards your streak.</p></div>
+        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => (focus.on ? focus.stop() : focus.start(25))}>{focus.on ? 'Stop Focus mode' : 'Start Focus mode'}</button>
+      </div>
+    </>
   )
 }

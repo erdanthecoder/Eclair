@@ -6,17 +6,20 @@ import App from './App'
 import { AuthProvider } from './lib/auth'
 import { ToastProvider } from './components/Toast'
 
-try {
-  const t = localStorage.getItem('edu-theme')
-  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
-} catch { /* storage unavailable */ }
+import { applyMode, watchSystemMode } from './lib/modes'
+import { FocusProvider } from './lib/focus'
+
+applyMode()
+watchSystemMode()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <App />
+          <FocusProvider>
+            <App />
+          </FocusProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

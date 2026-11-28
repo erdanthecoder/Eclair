@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Compass, BadgeCheck, BookOpen } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { fetchResources } from '../lib/api'
@@ -12,7 +12,8 @@ import { NameBadges } from '../components/Badges'
 
 export default function Discover() {
   const [q, setQ] = useState('')
-  const [subject, setSubject] = useState('All')
+  const [sp] = useSearchParams()
+  const [subject, setSubject] = useState(sp.get('subject') ?? 'All')
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sort, setSort] = useState<'new' | 'top'>('new')
   const [items, setItems] = useState<Resource[] | null>(null)
@@ -42,7 +43,7 @@ export default function Discover() {
   return (
     <>
       <div className="row between wrap">
-        <div><h1><Compass size={26} style={{ verticalAlign: -4 }} /> Discover</h1>
+        <div><div className="eyebrow">Learn from the best</div><h1>Discover <em>something new</em></h1>
           <p className="muted">Topics explained by teachers and top students — methods, formulas, word equations, slides and books.</p></div>
       </div>
 
