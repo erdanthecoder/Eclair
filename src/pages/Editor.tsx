@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2, Upload, FileText, Eye, PenLine, Save, Globe, Lock, Sigma, Zap, ImagePlus, X, Wand2 } from 'lucide-react'
 import { supabase, errMsg, safeName, publicUrl } from '../lib/supabase'
@@ -6,7 +6,8 @@ import { SubjectCover } from '../components/Art'
 import { extractPairs, makeMcqs } from '../lib/autogen'
 import { useAuth } from '../lib/auth'
 import type { Book, FileRef, Resource, ResourceKind, Unit } from '../lib/types'
-import { KIND_LABEL, SUBJECTS } from '../lib/types'
+import { KIND_LABEL, SUBJECTS, CURRICULA, type Curriculum } from '../lib/types'
+import { CurriculumPicker } from '../components/CurriculumPicker'
 import { Markdown } from '../components/Markdown'
 import { useToast } from '../components/Toast'
 
@@ -31,6 +32,8 @@ export default function Editor() {
   const [title, setTitle] = useState('')
   const [subject, setSubject] = useState('Mathematics')
   const [level, setLevel] = useState('')
+  const [curriculum, setCurriculum] = useState<Curriculum | null>(null)
+  const curDefaulted = useRef(false)
   const [kind, setKind] = useState<ResourceKind>('guide')
   const [summary, setSummary] = useState('')
   const [body, setBody] = useState('')
@@ -48,6 +51,12 @@ export default function Editor() {
   const [uploading, setUploading] = useState(false)
 
   useEffect(() => {
+    if (!profile || id || curDefaulted.current) return
+    curDefaulted.current = true
+    setCurriculum(profile.curriculum)
+  }, [profile, id])
+
+  useEffect(() => {
     if (!profile) return
     supabase.from('edu_books').select('*').eq('author_id', profile.id).order('created_at').then(({ data }) => setBooks((data ?? []) as Book[]))
   }, [profile])
@@ -62,7 +71,7 @@ export default function Editor() {
       const { data } = await supabase.from('edu_resources').select('*').eq('id', id).maybeSingle()
       const r = data as Resource | null
       if (!r || r.author_id !== profile?.id) { toast('You can only edit your own resources', 'error'); nav('/library'); return }
-      setTitle(r.title); setSubject(r.subject); setLevel(r.level); setKind(r.kind); setSummary(r.summary); setBody(r.body)
+      setTitle(r.title); setSubject(r.subject); setLevel(r.level); setCurriculum(r.curriculum); curDefaulted.current = true; setKind(r.kind); setSummary(r.summary); setBody(r.body)
       setVisibility(r.visibility); setFiles(r.files); setCover(r.cover_url); setBookId(r.book_id ?? ''); setUnitId(r.unit_id ?? '')
       const { data: q } = await supabase.from('edu_questions').select('*').eq('resource_id', id).order('position')
       setQs((q ?? []).map(x => ({ kind: x.kind, prompt: x.prompt, options: x.options, correct_index: x.correct_index ?? 0, model_answer: x.model_answer, keywords: (x.keywords ?? []).join(', '), explanation: x.explanation })))
@@ -131,7 +140,7 @@ export default function Editor() {
     try {
       const row = {
         title: title.trim(), subject, level: level.trim(), kind, summary: summary.trim(), body, visibility, files,
-        cover_url: cover, book_id: bookId || null, unit_id: unitId || null, author_id: profile.id,
+        cover_url: cover, curriculum, book_id: bookId || null, unit_id: unitId || null, author_id: profile.id,
       }
       let rid = id
       if (id) {
@@ -188,7 +197,11 @@ export default function Editor() {
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           <label className="field">Subject<select className="input" value={subject} onChange={e => setSubject(e.target.value)}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select></label>
           <label className="field">Type<select className="input" value={kind} onChange={e => setKind(e.target.value as ResourceKind)}>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label className="field">Level<input className="input" maxLength={60} value={level} onChange={e => setLevel(e.target.value)} placeholder="GCSE, Grade 9, A-Level, Uni…" /></label>
+          <label className="field">Level<input className="input" list="level-options" maxLength={60} value={level} onChange={e => setLevel(e.target.value)} placeholder={curriculum ? `e.g. ${CURRICULA.find(c => c.id === curriculum)!.levels.slice(0, 3).join(', ')}` : 'Pick a system for suggestions'} />
+            <datalist id="level-options">{(CURRICULA.find(c => c.id === curriculum)?.levels ?? CURRICULA.flatMap(c => c.levels)).map(l => <option key={l} value={l} />)}</datalist></label>
+        </div>
+        <div className="field">Education system
+          <CurriculumPicker value={curriculum} onChange={c => { setCurriculum(c); if (c && level && !CURRICULA.find(x => x.id === c)!.levels.includes(level)) setLevel('') }} allLabel="Any" />
         </div>
         <label className="field">Short summary<textarea className="input" rows={2} maxLength={500} value={summary} onChange={e => setSummary(e.target.value)} placeholder="One or two sentences students see first." /></label>
         {books.length > 0 && (

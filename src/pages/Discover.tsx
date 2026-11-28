@@ -4,7 +4,9 @@ import { Search, Compass, BadgeCheck, BookOpen } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { fetchResources } from '../lib/api'
 import type { Book, Profile, Resource } from '../lib/types'
-import { SUBJECTS } from '../lib/types'
+import { SUBJECTS, type Curriculum } from '../lib/types'
+import { CurriculumPicker } from '../components/CurriculumPicker'
+import { useAuth } from '../lib/auth'
 import { ResourceCard } from '../components/ResourceCard'
 import { SubjectCover } from '../components/Art'
 import { Avatar } from '../components/Avatar'
@@ -14,6 +16,8 @@ export default function Discover() {
   const [q, setQ] = useState('')
   const [sp] = useSearchParams()
   const [subject, setSubject] = useState(sp.get('subject') ?? 'All')
+  const { profile } = useAuth()
+  const [curriculum, setCurriculum] = useState<Curriculum | null>((sp.get('system') as Curriculum) || profile?.curriculum || null)
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sort, setSort] = useState<'new' | 'top'>('new')
   const [items, setItems] = useState<Resource[] | null>(null)
@@ -25,6 +29,7 @@ export default function Discover() {
       fetchResources(b => {
         let x = b.eq('visibility', 'public').eq('status', 'approved')
         if (subject !== 'All') x = x.eq('subject', subject)
+        if (curriculum) x = x.or(`curriculum.eq.${curriculum},curriculum.is.null`)
         const term = q.trim().replace(/[%,()]/g, ' ')
         if (term) x = x.or(`title.ilike.%${term}%,summary.ilike.%${term}%,subject.ilike.%${term}%`)
         x = sort === 'top' ? x.order('rating_avg', { ascending: false }).order('rating_count', { ascending: false }) : x.order('created_at', { ascending: false })
@@ -32,13 +37,15 @@ export default function Discover() {
       }).then(r => setItems(verifiedOnly ? r.filter(i => i.author?.teacher_verified) : r)).catch(() => setItems([]))
     }, 220)
     return () => clearTimeout(t)
-  }, [q, subject, verifiedOnly, sort])
+  }, [q, subject, verifiedOnly, sort, curriculum])
 
   useEffect(() => {
     supabase.from('edu_profiles').select('*').or('teacher_verified.eq.true,creator_verified.eq.true,is_owner.eq.true').limit(12)
       .then(({ data }) => setCreators((data ?? []) as Profile[]))
-    supabase.from('edu_books').select('*').order('created_at', { ascending: false }).limit(8).then(({ data }) => setBooks((data ?? []) as Book[]))
+    supabase.from('edu_books').select('*').order('created_at', { ascending: false }).limit(24).then(({ data }) => setBooks((data ?? []) as Book[]))
   }, [])
+
+  const shownBooks = books.filter(b => !curriculum || !b.curriculum || b.curriculum === curriculum)
 
   return (
     <>
@@ -51,6 +58,9 @@ export default function Discover() {
         <div className="row" style={{ position: 'relative' }}>
           <Search size={18} style={{ position: 'absolute', left: 12, color: 'var(--text-3)' }} />
           <input className="input" style={{ paddingLeft: 38 }} placeholder="Search photosynthesis, quadratic formula, WW2…" value={q} onChange={e => setQ(e.target.value)} />
+        </div>
+        <div className="row wrap between">
+          <CurriculumPicker value={curriculum} onChange={setCurriculum} allLabel="All systems" />
         </div>
         <div className="row wrap between">
           <select className="input" style={{ width: 'auto' }} value={subject} onChange={e => setSubject(e.target.value)}>
@@ -82,10 +92,10 @@ export default function Discover() {
         </div>
       </>}
 
-      {books.length > 0 && <>
+      {shownBooks.length > 0 && <>
         <div className="section-title"><h2><BookOpen size={20} style={{ verticalAlign: -3 }} /> Books & units</h2></div>
         <div className="grid cols-3">
-          {books.map(b => (
+          {shownBooks.slice(0, 8).map(b => (
             <Link key={b.id} to={`/book/${b.id}`} className="card hover rcard">
               <div className="rcard-cover"><SubjectCover subject={b.subject} image={b.cover_url} height={100} /></div>
               <div className="kind" style={{ background: 'color-mix(in srgb, var(--teal) 14%, transparent)', color: 'var(--teal)' }}><BookOpen /></div>

@@ -5,7 +5,8 @@ import { supabase, errMsg } from '../lib/supabase'
 import { fetchResources, RES_SELECT } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import type { Book, Resource } from '../lib/types'
-import { SUBJECTS } from '../lib/types'
+import { SUBJECTS, type Curriculum } from '../lib/types'
+import { CurriculumPicker } from '../components/CurriculumPicker'
 import { ResourceCard } from '../components/ResourceCard'
 import { SubjectCover } from '../components/Art'
 import { useToast } from '../components/Toast'
@@ -20,7 +21,7 @@ export default function Library() {
   const [saved, setSaved] = useState<Resource[]>([])
   const [books, setBooks] = useState<Book[]>([])
   const [showNew, setShowNew] = useState(false)
-  const [nb, setNb] = useState({ title: '', book_author: '', subject: 'Mathematics', level: '', description: '' })
+  const [nb, setNb] = useState({ title: '', book_author: '', subject: 'Mathematics', level: '', description: '', curriculum: null as Curriculum | null })
 
   useEffect(() => {
     if (!profile) return
@@ -32,7 +33,7 @@ export default function Library() {
 
   async function createBook(e: FormEvent) {
     e.preventDefault(); if (!profile) return
-    const { data, error } = await supabase.from('edu_books').insert({ ...nb, author_id: profile.id }).select('id').single()
+    const { data, error } = await supabase.from('edu_books').insert({ ...nb, curriculum: nb.curriculum ?? profile.curriculum, author_id: profile.id }).select('id').single()
     if (error) return toast(errMsg(error), 'error')
     toast('Book created — now add units'); nav(`/book/${data.id}`)
   }
@@ -73,6 +74,7 @@ export default function Library() {
               <label className="field">Book author<input className="input" maxLength={120} value={nb.book_author} onChange={e => setNb({ ...nb, book_author: e.target.value })} /></label>
               <label className="field">Subject<select className="input" value={nb.subject} onChange={e => setNb({ ...nb, subject: e.target.value })}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select></label>
             </div>
+            <div className="field">Education system<CurriculumPicker value={nb.curriculum ?? profile?.curriculum ?? null} onChange={c => setNb({ ...nb, curriculum: c })} allLabel="Any" /></div>
             <label className="field">Description<textarea className="input" rows={2} maxLength={2000} value={nb.description} onChange={e => setNb({ ...nb, description: e.target.value })} /></label>
             <div className="row"><button className="btn primary">Create book</button><button type="button" className="btn ghost" onClick={() => setShowNew(false)}>Cancel</button></div>
           </form>

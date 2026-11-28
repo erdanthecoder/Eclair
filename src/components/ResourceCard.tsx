@@ -5,6 +5,7 @@ import { KIND_LABEL } from '../lib/types'
 import { Avatar } from './Avatar'
 import { NameBadges } from './Badges'
 import { SubjectCover } from './Art'
+import { curriculumOf } from '../lib/types'
 
 const ICON = { guide: BookOpen, formulas: Sigma, notes: StickyNote, presentation: Presentation, document: FileText, revision: Sparkles }
 
@@ -27,7 +28,7 @@ export function ResourceCard({ r, showStatus }: { r: Resource; showStatus?: bool
       </div>
       <div>
         <h3>{r.title}</h3>
-        <div className="faint">{KIND_LABEL[r.kind]}{r.level ? ` · ${r.level}` : ''}</div>
+        <div className="faint">{curriculumOf(r.curriculum) ? `${curriculumOf(r.curriculum)!.flag} ` : ''}{KIND_LABEL[r.kind]}{r.level ? ` · ${r.level}` : ''}</div>
       </div>
       {r.summary && <div className="sum">{r.summary}</div>}
       <div className="foot">

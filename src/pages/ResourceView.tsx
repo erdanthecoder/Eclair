@@ -14,6 +14,7 @@ import { Avatar } from '../components/Avatar'
 import { NameBadges } from '../components/Badges'
 import { StatusChip } from '../components/ResourceCard'
 import { SubjectCover } from '../components/Art'
+import { CurriculumChip } from '../components/CurriculumPicker'
 import { useToast } from '../components/Toast'
 
 type Rating = { user_id: string; stars: number; comment: string; created_at: string; who: { display_name: string; avatar_url: string | null } | null }
@@ -107,7 +108,7 @@ export default function ResourceView() {
       <SubjectCover subject={r.subject} image={r.cover_url} height={190} radius={22} />
       <div className="stack" style={{ gap: 10 }}>
         <div className="row wrap" style={{ gap: 6 }}>
-          <span className="chip primary">{r.subject}</span><span className="chip">{KIND_LABEL[r.kind]}</span>
+          <span className="chip primary">{r.subject}</span><CurriculumChip value={r.curriculum} /><span className="chip">{KIND_LABEL[r.kind]}</span>
           {r.level && <span className="chip">{r.level}</span>}
           {isAuthor && <StatusChip r={r} />}
           {r.body && <span className="chip">{minutes} min read</span>}

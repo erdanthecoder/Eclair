@@ -4,7 +4,8 @@ import { User, ShieldCheck, BadgeCheck, Zap, Palette, LogOut, Upload, KeyRound, 
 import type { Factor } from '@supabase/supabase-js'
 import { supabase, errMsg, publicUrl, safeName } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { SUBJECTS } from '../lib/types'
+import { SUBJECTS, type Curriculum } from '../lib/types'
+import { CurriculumPicker } from '../components/CurriculumPicker'
 import { Avatar } from '../components/Avatar'
 import { BadgePills } from '../components/Badges'
 import { useToast } from '../components/Toast'
@@ -45,9 +46,9 @@ export default function Settings() {
 function ProfileSettings() {
   const { profile, refreshProfile } = useAuth()
   const toast = useToast()
-  const [f, setF] = useState({ display_name: '', username: '', bio: '', school: '', subjects: [] as string[] })
+  const [f, setF] = useState({ display_name: '', username: '', bio: '', school: '', subjects: [] as string[], curriculum: null as Curriculum | null })
   const [busy, setBusy] = useState(false)
-  useEffect(() => { if (profile) setF({ display_name: profile.display_name, username: profile.username ?? '', bio: profile.bio, school: profile.school, subjects: profile.subjects }) }, [profile])
+  useEffect(() => { if (profile) setF({ display_name: profile.display_name, username: profile.username ?? '', bio: profile.bio, school: profile.school, subjects: profile.subjects, curriculum: profile.curriculum }) }, [profile])
   if (!profile) return null
 
   async function uploadImg(bucket: 'edu-avatars' | 'edu-banners', file: File | undefined) {
@@ -68,7 +69,7 @@ function ProfileSettings() {
     if (username && !/^[a-z0-9_]{3,24}$/.test(username)) return toast('Username: 3–24 letters, numbers or _', 'error')
     setBusy(true)
     const { error } = await supabase.from('edu_profiles').update({
-      display_name: f.display_name.trim() || 'Learner', username: username || null, bio: f.bio.slice(0, 400), school: f.school.slice(0, 120), subjects: f.subjects.slice(0, 8),
+      display_name: f.display_name.trim() || 'Learner', username: username || null, bio: f.bio.slice(0, 400), school: f.school.slice(0, 120), subjects: f.subjects.slice(0, 8), curriculum: f.curriculum,
     }).eq('id', profile.id)
     setBusy(false)
     if (error) return toast(error.code === '23505' ? 'That username is taken' : errMsg(error), 'error')
@@ -95,6 +96,10 @@ function ProfileSettings() {
           <label className="field">Username<input className="input" maxLength={24} value={f.username} onChange={e => setF({ ...f, username: e.target.value })} placeholder="your_name" /></label>
         </div>
         <label className="field">Bio<textarea className="input" rows={3} maxLength={400} value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder="What do you teach or study? What are you great at explaining?" /></label>
+        <div className="field">My education system
+          <CurriculumPicker value={f.curriculum} onChange={c => setF({ ...f, curriculum: c })} allLabel="Not set" />
+          <span className="faint" style={{ fontWeight: 400 }}>Discover shows resources for your system first, and new resources use it by default.</span>
+        </div>
         <label className="field">School / institution<input className="input" maxLength={120} value={f.school} onChange={e => setF({ ...f, school: e.target.value })} /></label>
         <div className="field">Subjects
           <div className="row wrap" style={{ gap: 6 }}>

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { WelcomeSplash } from './components/WelcomeSplash'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { Layout } from './components/Layout'
@@ -22,7 +23,16 @@ const Loading = () => <div className="center-screen"><div className="spinner" />
 
 export default function App() {
   const { session, profile, loading, needsMfa, error } = useAuth()
+  // play the welcome animation only when someone signs in during this visit (not on every page load)
+  const hadSession = useRef<boolean | null>(null)
+  const [splash, setSplash] = useState(false)
+  useEffect(() => {
+    if (loading) return
+    if (hadSession.current === false && session) setSplash(true)
+    hadSession.current = !!session
+  }, [loading, session])
   if (loading) return <Loading />
+  if (splash && session && !needsMfa) return <WelcomeSplash name={profile?.display_name.split(' ')[0]} onDone={() => setSplash(false)} />
   if (!session) return <Routes><Route path="*" element={<AuthPage />} /></Routes>
   if (needsMfa) return <MfaChallenge />
   if (!profile) return (

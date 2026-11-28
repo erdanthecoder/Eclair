@@ -10,6 +10,7 @@ import { Avatar } from '../components/Avatar'
 import { NameBadges } from '../components/Badges'
 import { useToast } from '../components/Toast'
 import { SubjectCover } from '../components/Art'
+import { CurriculumChip } from '../components/CurriculumPicker'
 import { publicUrl } from '../lib/supabase'
 import { ImagePlus } from 'lucide-react'
 
@@ -88,7 +89,7 @@ export default function BookPage() {
       <div className="card row wrap" style={{ gap: 20, alignItems: 'flex-start' }}>
         <div style={{ width: 120, flex: 'none', boxShadow: 'var(--shadow)', borderRadius: 14, overflow: 'hidden' }}><SubjectCover subject={book.subject} image={book.cover_url} height={160} /></div>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <span className="chip primary">{book.subject}</span>
+          <div className="row wrap" style={{ gap: 6 }}><span className="chip primary">{book.subject}</span><CurriculumChip value={book.curriculum} /></div>
           <h1 style={{ marginTop: 8 }}>{book.title}</h1>
           {book.book_author && <div className="muted">by {book.book_author}</div>}
           {book.description && <p className="muted" style={{ marginTop: 8 }}>{book.description}</p>}
