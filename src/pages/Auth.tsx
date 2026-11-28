@@ -5,6 +5,7 @@ import { Brand } from '../components/Logo'
 import { StudyScene } from '../components/Art'
 
 type Mode = 'signin' | 'signup' | 'reset'
+const APP_URL = window.location.origin + import.meta.env.BASE_URL
 
 function GoogleG() {
   return (
@@ -27,7 +28,7 @@ export default function AuthPage() {
 
   async function google() {
     setBusy(true); setMsg(null)
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: APP_URL } })
     if (error) { setMsg({ t: errMsg(error), err: true }); setBusy(false) }
   }
 
@@ -37,7 +38,7 @@ export default function AuthPage() {
       if (mode === 'signup') {
         if (password.length < 10) throw new Error('Use at least 10 characters for your password.')
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin },
+          email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: APP_URL },
         })
         if (error) throw error
         if (!data.session) setMsg({ t: 'Check your inbox to confirm your email, then sign in.' })
@@ -45,7 +46,7 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/settings?tab=security` })
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${APP_URL}settings?tab=security` })
         if (error) throw error
         setMsg({ t: 'If that email has an account, a reset link is on its way.' })
       }

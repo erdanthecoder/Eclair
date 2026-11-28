@@ -1,0 +1,45 @@
+name: Publish website
+
+on:
+  push:
+    branches: [claude/keen-cori-q54zut, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # With a custom domain (public/CNAME) the site lives at "/", otherwise at "/<repo>/".
+      - name: Build
+        run: |
+          if [ -f public/CNAME ]; then export VITE_BASE=/; else export VITE_BASE="/${GITHUB_REPOSITORY#*/}/"; fi
+          npm run build
+          cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
