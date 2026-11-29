@@ -1,3 +1,4 @@
+import { BASE } from '../lib/base'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Eye, EyeOff, ArrowRight, Mail, Lock, User, Check } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
@@ -6,7 +7,7 @@ import { Brand } from '../components/Logo'
 import { StudyScene } from '../components/Art'
 
 type Mode = 'signin' | 'signup' | 'reset'
-const APP_URL = window.location.origin + import.meta.env.BASE_URL
+const APP_URL = window.location.origin + BASE
 const ROTATING = ['understanding.', 'remembering.', 'acing exams.', 'mastering it.']
 
 function GoogleG() {

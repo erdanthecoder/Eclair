@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <script>
+      // Work both on the custom domain and on github.io/EduResource/
+      (function () { var b = /^\/EduResource(\/|$)/i.test(location.pathname) ? '/EduResource/' : '/'; var e = document.createElement('base'); e.href = b; document.head.appendChild(e) })()
+    </script>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Scientio — verified study resources, quizzes, flashcards and revision that actually helps you understand." />
     <meta name="theme-color" content="#5b3df5" />

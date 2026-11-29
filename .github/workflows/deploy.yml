@@ -24,11 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # With a custom domain (public/CNAME) the site lives at "/", otherwise at "/<repo>/".
+      # Relative asset paths + a runtime <base> tag let the same build work on the custom domain and on github.io/<repo>/.
       - name: Build
         run: |
-          if [ -f public/CNAME ]; then export VITE_BASE=/; else export VITE_BASE="/${GITHUB_REPOSITORY#*/}/"; fi
-          npm run build
+          VITE_BASE=./ npm run build
           cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
