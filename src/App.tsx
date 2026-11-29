@@ -7,6 +7,8 @@ import { Layout } from './components/Layout'
 import AuthPage from './pages/Auth'
 import MfaChallenge from './pages/MfaChallenge'
 import Home from './pages/Home'
+import { PublicLayout } from './components/PublicLayout'
+import Landing from './pages/Landing'
 
 const Discover = lazy(() => import('./pages/Discover'))
 const Library = lazy(() => import('./pages/Library'))
@@ -18,6 +20,7 @@ const Support = lazy(() => import('./pages/Support'))
 const Owner = lazy(() => import('./pages/Owner'))
 const Revise = lazy(() => import('./pages/Revise'))
 const BookPage = lazy(() => import('./pages/Book'))
+const About = lazy(() => import('./pages/About'))
 const GoPlus = lazy(() => import('./pages/GoPlus'))
 
 const Loading = () => <div className="center-screen"><div className="spinner" /></div>
@@ -35,7 +38,18 @@ export default function App() {
   }, [loading, session])
   if (loading) return <Loading />
   if (splash && session && !needsMfa) return <WelcomeSplash name={profile?.display_name.split(' ')[0]} onDone={() => setSplash(false)} />
-  if (!session) return <Routes><Route path="*" element={<AuthPage />} /></Routes>
+  if (!session) return (
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<Landing />} />
+          <Route path="about" element={<About />} />
+        </Route>
+        <Route path="signin" element={<AuthPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
   if (needsMfa) return <MfaChallenge />
   if (!profile) return (
     <div className="center-screen"><div className="card" style={{ maxWidth: 420, textAlign: 'center' }}>
@@ -59,6 +73,8 @@ export default function App() {
           <Route path="revise" element={<Revise />} />
           <Route path="support" element={<Support />} />
           <Route path="goplus" element={<GoPlus />} />
+          <Route path="about" element={<About />} />
+          <Route path="signin" element={<Navigate to="/" replace />} />
           <Route path="owner" element={profile.is_owner ? <Owner /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Route>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Settings, LifeBuoy, ShieldCheck, LogOut, User, Zap, Timer } from 'lucide-react'
+import { Settings, LifeBuoy, ShieldCheck, LogOut, User, Zap, Timer, Info } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useFocus } from '../lib/focus'
@@ -50,6 +50,7 @@ export function AccountMenu() {
             <Link to="/goplus" viewTransition onClick={close} role="menuitem"><Zap /> {profile.go_plus ? 'Go+ (active)' : 'Get Go+'}</Link>
             {profile.is_owner && <Link to="/owner" viewTransition onClick={close} role="menuitem"><ShieldCheck /> Owner console</Link>}
             <Link to="/support" viewTransition onClick={close} role="menuitem"><LifeBuoy /> Support</Link>
+            <Link to="/about" viewTransition onClick={close} role="menuitem"><Info /> About Scientio</Link>
             <button role="menuitem" onClick={() => { if (focus.on) focus.stop(); else focus.start(25); close() }}><Timer /> {focus.on ? 'Stop Focus mode' : 'Focus mode · 25 min'}</button>
           </div>
           <div className="eyebrow" style={{ padding: '8px 6px 6px' }}>Look</div>

@@ -1,5 +1,6 @@
 import { BASE } from '../lib/base'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, ArrowRight, Mail, Lock, User, Check } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
 import { firebaseReady, googleIdTokenViaFirebase } from '../lib/firebase'
@@ -53,7 +54,8 @@ function Field({ icon: Icon, label, type = 'text', value, onChange, autoComplete
 }
 
 export default function AuthPage() {
-  const [mode, setMode] = useState<Mode>('signin')
+  const [sp] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(sp.get('mode') === 'signup' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -143,7 +145,10 @@ export default function AuthPage() {
       </div>
 
       <section className="auth2-art" ref={artRef}>
-        <div className="brand a-in" style={{ ['--d' as string]: '0ms' }}><Brand light size={40} /></div>
+        <div className="row between a-in" style={{ ['--d' as string]: '0ms' }}>
+          <Link to="/" className="brand" viewTransition><Brand light size={40} /></Link>
+          <Link to="/" className="auth-home" viewTransition>← Home</Link>
+        </div>
         <h1 className="auth2-title">
           <span className="a-word" style={{ ['--d' as string]: '80ms' }}>Stop</span>{' '}
           <span className="a-word" style={{ ['--d' as string]: '160ms' }}>rereading.</span><br />
