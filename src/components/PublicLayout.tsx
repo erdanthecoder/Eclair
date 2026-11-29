@@ -36,6 +36,7 @@ export function PublicLayout() {
           <div className="pub-foot-cols">
             <div><b>Scientio</b><Link to="/">Home</Link><Link to="/about">About</Link><Link to="/signin?mode=signup">Create account</Link></div>
             <div><b>For you</b><Link to="/about#students">Students</Link><Link to="/about#teachers">Teachers</Link><Link to="/about#faq">FAQ</Link></div>
+            <div><b>Legal</b><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></div>
           </div>
         </div>
         <div className="faint" style={{ textAlign: 'center', padding: '18px 0 6px' }}>© {new Date().getFullYear()} Scientio · Made with care for students everywhere</div>

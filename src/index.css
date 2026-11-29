@@ -800,3 +800,11 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.55; }
 .faq-item p { margin: 10px 0 2px; animation: aIn .4s var(--ease) forwards; }
 .auth-home { color: rgba(255,255,255,.8); font-weight: 650; font-size: .92rem; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.1); }
 .auth-home:hover { color: #fff; text-decoration: none; background: rgba(255,255,255,.18); }
+
+/* ---------- legal pages ---------- */
+.legal { max-width: 780px; margin: 0 auto; padding: 40px clamp(16px, 5vw, 40px) 60px; }
+.legal h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 8px 0 18px; }
+.legal-body { padding: clamp(20px, 4vw, 36px); line-height: 1.75; }
+.legal-body h2 { font-size: 1.25rem; margin-top: 1.6em; }
+.legal-body ul { padding-left: 1.2em; }
+.legal-body li { margin: 6px 0; }

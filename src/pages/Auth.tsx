@@ -213,7 +213,7 @@ export default function AuthPage() {
             <div className="row wrap between" style={{ marginTop: 14, fontSize: '.9rem', rowGap: 6 }}>
               {mode === 'signin' && <a href="#" onClick={e => { e.preventDefault(); setMode('reset'); setMsg(null) }}>Forgot password?</a>}
               {mode === 'reset' && <a href="#" onClick={e => { e.preventDefault(); setMode('signin'); setMsg(null) }}>← Back to sign in</a>}
-              <span className="faint">Protected by 2-step verification</span>
+              <span className="faint">By continuing you agree to our <Link to="/terms">Terms</Link> & <Link to="/privacy">Privacy</Link></span>
             </div>
           </div>
         </div>

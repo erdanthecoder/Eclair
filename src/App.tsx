@@ -21,6 +21,8 @@ const Owner = lazy(() => import('./pages/Owner'))
 const Revise = lazy(() => import('./pages/Revise'))
 const BookPage = lazy(() => import('./pages/Book'))
 const About = lazy(() => import('./pages/About'))
+const Privacy = lazy(() => import('./pages/Legal').then(m => ({ default: m.Privacy })))
+const Terms = lazy(() => import('./pages/Legal').then(m => ({ default: m.Terms })))
 const GoPlus = lazy(() => import('./pages/GoPlus'))
 
 const Loading = () => <div className="center-screen"><div className="spinner" /></div>
@@ -44,6 +46,8 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route index element={<Landing />} />
           <Route path="about" element={<About />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="terms" element={<Terms />} />
         </Route>
         <Route path="signin" element={<AuthPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -74,6 +78,8 @@ export default function App() {
           <Route path="support" element={<Support />} />
           <Route path="goplus" element={<GoPlus />} />
           <Route path="about" element={<About />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="terms" element={<Terms />} />
           <Route path="signin" element={<Navigate to="/" replace />} />
           <Route path="owner" element={profile.is_owner ? <Owner /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
