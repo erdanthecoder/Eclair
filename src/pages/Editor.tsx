@@ -240,7 +240,7 @@ export default function Editor() {
 
       <div className="card stack">
         <div className="row between wrap"><h2 style={{ margin: 0 }}>Questions</h2>
-          <div className="row">
+          <div className="row wrap">
             <button className="btn sm primary" onClick={genQuestions} title="Builds multiple-choice questions from Term: definition lines in your notes"><Wand2 /> From my notes</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'mcq', prompt: '', options: ['', '', '', ''], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Multiple choice</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'written', prompt: '', options: [], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Explain-it-back</button>

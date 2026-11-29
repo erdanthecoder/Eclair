@@ -21,6 +21,7 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
   const [flipped, setFlipped] = useState(false)
   const [reviewed, setReviewed] = useState(0)
   const pending = useRef(0)
+  const prog = useRef<Record<string, Progress>>({ ...progress })
 
   // log study in batches (and when leaving the page)
   useEffect(() => () => { if (profile && pending.current) logStudy(profile.id, 'cards', pending.current, subject) }, [profile, subject])
@@ -28,8 +29,8 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
   const c = queue[0]
   async function grade(g: Grade) {
     if (!c) return
-    const s = schedule(progress[c.id] ?? null, g)
-    progress[c.id] = s
+    const s = schedule(prog.current[c.id] ?? null, g)
+    prog.current[c.id] = s
     setFlipped(false)
     setReviewed(n => n + 1)
     pending.current++
@@ -73,7 +74,7 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
         <div className="grade-row">
           {LABELS.map(([g, label, cls], k) => (
             <button key={g} className={`btn ${cls}`} onClick={() => grade(g)}>
-              {label}<small>{human(schedule(progress[c.id] ?? null, g).interval_days)} · {k + 1}</small>
+              {label}<small>{human(schedule(prog.current[c.id] ?? null, g).interval_days)} · {k + 1}</small>
             </button>
           ))}
         </div>

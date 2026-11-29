@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
-import { Home, Compass, Library, Settings, LifeBuoy, ShieldCheck, Plus, Search } from 'lucide-react'
+import { Home, Compass, Library, ShieldCheck, Plus, Search } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Brand } from './Logo'
-import { Avatar } from './Avatar'
-import { NameBadges } from './Badges'
-import { ModePicker } from './ModePicker'
+import { AccountMenu } from './AccountMenu'
+import { installSpotlight } from '../lib/spotlight'
+import { useEffect } from 'react'
 import { FocusWidget } from './FocusWidget'
 import { CommandPalette } from './CommandPalette'
 
@@ -24,7 +24,6 @@ const ITEMS = [
   { to: '/discover', label: 'Discover', icon: Compass },
   { to: '/create', create: true },
   { to: '/library', label: 'My Resources', short: 'Mine', icon: Library },
-  { to: '/settings', label: 'Settings', short: 'Settings', icon: Settings },
 ] as const
 
 export function Layout() {
@@ -32,6 +31,7 @@ export function Layout() {
   const loc = useLocation()
   const dockRef = useRef<HTMLElement>(null)
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
+  useEffect(() => installSpotlight(), [])
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
   // sliding highlight that follows the active dock item
@@ -53,17 +53,8 @@ export function Layout() {
           <Search /><span className="st-text">Search or jump to…</span><span className="kbd">{isMac ? '⌘' : 'Ctrl'} K</span>
         </button>
         <div className="row topbar-actions">
-          {profile?.go_plus && <Link to="/goplus" className="goplus-pill" viewTransition><GoPlusIcon size={15} /> Go+</Link>}
-          <span className="keep"><ModePicker /></span>
-          {profile?.is_owner && <NavLink to="/owner" viewTransition className="icon-btn" title="Owner console" aria-label="Owner console"><ShieldCheck /></NavLink>}
-          <NavLink to="/support" viewTransition className="icon-btn support-link" title="RevisEdu Support" aria-label="RevisEdu Support"><LifeBuoy /></NavLink>
-          {profile && (
-            <Link to={`/u/${profile.id}`} viewTransition className="me-chip" title="Your profile">
-              <Avatar url={profile.avatar_url} name={profile.display_name} size={32} />
-              <span className="me-name">{profile.display_name.split(' ')[0]}</span>
-              <NameBadges p={profile} size={14} />
-            </Link>
-          )}
+          {profile?.is_owner && <NavLink to="/owner" viewTransition className="icon-btn owner-link" title="Owner console" aria-label="Owner console"><ShieldCheck /></NavLink>}
+          <AccountMenu />
         </div>
       </header>
 

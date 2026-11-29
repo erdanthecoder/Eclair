@@ -9,6 +9,7 @@ import { SUBJECTS } from '../lib/types'
 import { ResourceCard } from '../components/ResourceCard'
 import { useFocus } from '../lib/focus'
 import { useToast } from '../components/Toast'
+import { CountUp } from '../components/CountUp'
 import { activity, buildPlan, computeMastery, daysUntil, headline, openMistakes, type AttemptRow, type Exam, type LogRow, type PlanItem } from '../lib/smart'
 
 const PLAN_ICON = { misconceptions: AlertTriangle, cards: Layers, practice: Target, missed: RotateCcw, focus: Timer, explore: Compass }
@@ -145,10 +146,10 @@ export default function Home() {
       </section>
 
       <div className="stat-row" style={{ marginTop: 20 }}>
-        <div className="stat-card reveal"><b><span className="streak-flame" style={{ fontSize: '1.4rem' }}>🔥</span> {smart.act.streak}</b><span>Day streak</span></div>
-        <div className="stat-card reveal"><b>{due}</b><span>Cards due now</span></div>
-        <div className="stat-card reveal"><b>{smart.mistakes.misconceptions.length}</b><span>Misconceptions to fix</span></div>
-        <div className="stat-card reveal"><b>{smart.act.weekMinutes}<small style={{ fontSize: '1rem' }}>m</small></b><span>Studied this week</span></div>
+        <div className="stat-card reveal"><b><span className="streak-flame" style={{ fontSize: '1.4rem' }}>🔥</span> <CountUp value={smart.act.streak} /></b><span>Day streak</span></div>
+        <div className="stat-card reveal"><b><CountUp value={due} /></b><span>Cards due now</span></div>
+        <div className="stat-card reveal"><b><CountUp value={smart.mistakes.misconceptions.length} /></b><span>Misconceptions to fix</span></div>
+        <div className="stat-card reveal"><b><CountUp value={smart.act.weekMinutes} /><small style={{ fontSize: '1rem' }}>m</small></b><span>Studied this week</span></div>
       </div>
 
       <div className="grid cols-2" style={{ marginTop: 20, alignItems: 'start' }}>
