@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { WelcomeSplash } from './components/WelcomeSplash'
+import { Onboarding, ONBOARD_KEY } from './components/Onboarding'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { Layout } from './components/Layout'
@@ -26,6 +27,7 @@ export default function App() {
   // play the welcome animation only when someone signs in during this visit (not on every page load)
   const hadSession = useRef<boolean | null>(null)
   const [splash, setSplash] = useState(false)
+  const [onboarded, setOnboarded] = useState(() => { try { return localStorage.getItem(ONBOARD_KEY) === '1' } catch { return false } })
   useEffect(() => {
     if (loading) return
     if (hadSession.current === false && session) setSplash(true)
@@ -40,6 +42,7 @@ export default function App() {
       {error ? <><h2>Can't open your account</h2><p className="muted">{error}</p></> : <div className="spinner" style={{ margin: 'auto' }} />}
     </div></div>
   )
+  if (!onboarded && !profile.curriculum) return <Onboarding onDone={() => setOnboarded(true)} />
   return (
     <Suspense fallback={<Loading />}>
       <Routes>

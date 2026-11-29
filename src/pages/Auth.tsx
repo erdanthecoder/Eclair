@@ -169,7 +169,7 @@ export default function AuthPage() {
           )}
 
           <div key={mode} className="auth2-body">
-            <h2 className="auth2-h">{mode === 'signup' ? <>Join <em>RevisEdu</em></> : mode === 'signin' ? <>Welcome <em>back</em></> : <>Reset <em>password</em></>}</h2>
+            <h2 className="auth2-h">{mode === 'signup' ? <>Join <em>Scientio</em></> : mode === 'signin' ? <>Welcome <em>back</em></> : <>Reset <em>password</em></>}</h2>
             <p className="muted" style={{ marginTop: -4 }}>{mode === 'signup' ? 'Free for every student and teacher.' : mode === 'signin' ? 'Pick up right where you left off.' : "We'll email you a secure link."}</p>
 
             {mode !== 'reset' && social && (

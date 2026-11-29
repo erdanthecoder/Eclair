@@ -1,5 +1,5 @@
 /* =========================================================
-   RevisEdu design system
+   Scientio design system
    Signature: warm study-notebook paper, ink serif headings,
    highlighter marks, revision-loop motion. Three visual modes.
    ========================================================= */
@@ -667,3 +667,30 @@ textarea.input { resize: vertical; min-height: 90px; line-height: 1.55; }
 .card.hover:hover::before, .stat-card:hover::before, .plan:hover::before { opacity: 1; }
 .stat-card { transition: transform .45s var(--spring), border-color .3s; }
 .stat-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+
+/* ---------- onboarding ---------- */
+.onb { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 16px; background: #120c35; isolation: isolate; overflow: auto; }
+.onb-card { width: 100%; max-width: 620px; padding: clamp(20px, 4vw, 32px); border-radius: 28px; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  box-shadow: 0 40px 100px -30px rgba(0,0,0,.7); animation: cardIn .9s var(--spring) both; }
+.onb-steps { display: flex; gap: 6px; margin: 18px 0 6px; flex-wrap: wrap; }
+.onb-step { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 650; color: var(--text-3); padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface-2); transition: all .4s var(--ease); }
+.onb-step span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--border); color: var(--text-2); font-size: .72rem; transition: all .4s var(--spring); }
+.onb-step.on { color: var(--primary); background: var(--primary-soft); }
+.onb-step.on span { background: var(--primary); color: var(--on-primary); transform: scale(1.1); }
+.onb-step.done span { background: var(--success); color: #fff; }
+.onb-body { min-height: 300px; animation: onbIn .5s var(--ease); }
+@keyframes onbIn { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)); filter: blur(4px); } }
+.onb-body h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin: 18px 0 6px; }
+.onb-input { font-size: 1.3rem; padding: 16px 18px; margin-top: 14px; border-radius: 16px; }
+.onb-systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+@media (max-width: 560px) { .onb-systems { grid-template-columns: 1fr; } }
+.onb-sys { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 20px 12px; border-radius: 20px; border: 2px solid var(--border); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; transition: transform .45s var(--spring), border-color .25s, box-shadow .25s; }
+.onb-sys:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.onb-sys.on { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-4px) scale(1.02); }
+.onb-flag { font-size: 2.6rem; line-height: 1; transition: transform .5s var(--spring); }
+.onb-sys:hover .onb-flag, .onb-sys.on .onb-flag { transform: scale(1.15) rotate(-6deg); }
+.onb-tick { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; animation: pop .4s var(--spring); }
+.onb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.onb-chip { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); font: inherit; font-weight: 600; font-size: .9rem; color: var(--text-2); cursor: pointer; transition: all .3s var(--spring); }
+.onb-chip:hover { border-color: var(--primary); transform: translateY(-2px); }
+.onb-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }

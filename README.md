@@ -1,4 +1,4 @@
-# RevisEdu
+# Scientio
 
 Verified study resources, quizzes, flashcards and personal revision — built so students *understand*, not just reread.
 
@@ -13,7 +13,7 @@ Verified study resources, quizzes, flashcards and personal revision — built so
 
 ## Features
 - **Sign up** with Google or email (+ password reset). Optional **authenticator-app 2FA** (TOTP).
-- **4 tabs:** Home · Discover · My Resources · Settings, plus **RevisEdu Support** and an **Owner console**.
+- **4 tabs:** Home · Discover · My Resources · Settings, plus **Scientio Support** and an **Owner console**.
 - **Resources:** explanations with methods, formulas (LaTeX) and word equations, pictures/diagrams, cover images, presentations/documents/book files (≤ 50 MB).
 - **Books → Units → many resources** per unit.
 - **Questions:** multiple choice and *Explain-it-back* written questions (shows which key ideas you covered).

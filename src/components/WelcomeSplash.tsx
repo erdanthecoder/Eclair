@@ -18,7 +18,7 @@ export function WelcomeSplash({ name, onDone }: { name?: string; onDone: () => v
           <path d="M94.6 40.3 A40 40 0 1 1 50.3 28.4" stroke="url(#sl)" strokeWidth="8" strokeLinecap="round" fill="none" pathLength={1} />
         </svg>
         <img className="splash-logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={96} height={96} />
-        <h1 className="splash-title">Welcome{name ? <>, <em>{name}</em></> : <> to <em>RevisEdu</em></>}</h1>
+        <h1 className="splash-title">Welcome{name ? <>, <em>{name}</em></> : <> to <em>Scientio</em></>}</h1>
         <p className="splash-sub">Building today's plan…</p>
       </div>
     </div>
