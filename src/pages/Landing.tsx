@@ -85,7 +85,7 @@ export default function Landing() {
         </div>
         <div className="land-visual a-in" style={{ ['--d' as string]: '300ms' }}>
           <div className="owl-halo" />
-          <img className="owl-big" src={`${BASE}logo.svg`} alt="Scientio owl" />
+          <img className="owl-big" src={`${BASE}logo.png`} alt="Scientio logo" />
           <div className="float-card fc-1"><div className="fc-ic" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}><AlertTriangle size={16} /></div><div><b>Fix 2 misconceptions</b><span>2 min · do these first</span></div></div>
           <div className="float-card fc-2"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" stroke="var(--surface-2)" strokeWidth="6" fill="none" /><circle cx="22" cy="22" r="17" stroke="var(--success)" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="107" strokeDashoffset="25" transform="rotate(-90 22 22)" /></svg><div><b>Biology 78%</b><span>Memory map</span></div></div>
           <div className="float-card fc-3"><div className="fc-ic" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}><CalendarClock size={16} /></div><div><b>Chemistry exam</b><span>in 6 days</span></div></div>
@@ -162,7 +162,7 @@ export default function Landing() {
 
       {/* CTA */}
       <section className="land-cta rv">
-        <img src={`${BASE}logo.svg`} alt="" width={72} height={72} className="cta-owl" />
+        <img src={`${BASE}logo-192.png`} alt="" width={72} height={72} className="cta-owl" />
         <h2>Ready to <em>actually</em> remember it?</h2>
         <p>Join free in 20 seconds with Google or email. No credit card, no catch.</p>
         <Link to="/signin?mode=signup" className="btn white lg">Create my free account <ArrowRight /></Link>

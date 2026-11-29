@@ -20,7 +20,7 @@ export default function About() {
   return (
     <div className="about">
       <section className="about-hero">
-        <img src={`${BASE}logo.svg`} alt="Scientio owl" className="about-owl" />
+        <img src={`${BASE}logo.png`} alt="Scientio logo" className="about-owl" />
         <div>
           <div className="eyebrow">About us</div>
           <h1>Scientio means <em>knowledge.</em></h1>
