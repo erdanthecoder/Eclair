@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2, Upload, FileText, Eye, PenLine, Save, Globe, Lock, Sigma, Zap, ImagePlus, X, Wand2 } from 'lucide-react'
 import { supabase, errMsg, safeName, publicUrl } from '../lib/supabase'
 import { SubjectCover } from '../components/Art'
-import { extractPairs, makeMcqs } from '../lib/autogen'
+import { NotesMagic, type GenMcq } from '../components/NotesMagic'
 import { useAuth } from '../lib/auth'
 import type { Book, FileRef, Resource, ResourceKind, Unit } from '../lib/types'
 import { KIND_LABEL, SUBJECTS, CURRICULA, type Curriculum } from '../lib/types'
@@ -111,19 +111,14 @@ export default function Editor() {
     toast('Picture added to your explanation')
   }
 
-  function genCards() {
-    const pairs = extractPairs(body)
-    const have = new Set(cards.map(c => c.front.trim().toLowerCase()))
-    const add = pairs.filter(p => !have.has(p.term.toLowerCase())).map(p => ({ front: p.term, back: p.def }))
-    if (!add.length) return toast(pairs.length ? 'All terms are already flashcards' : 'Write lines like "Term: definition", **bold term**: meaning, or a 2-column table', 'error')
-    setCards(c => [...c, ...add]); toast(`✦ ${add.length} flashcard${add.length > 1 ? 's' : ''} made from your notes`)
+  const [magic, setMagic] = useState<null | 'cards' | 'questions'>(null)
+  function addGenCards(pairs: { term: string; def: string }[]) {
+    setCards(c => [...c.filter(x => x.front.trim() || x.back.trim()), ...pairs.map(p => ({ front: p.term, back: p.def }))])
+    toast(`✦ ${pairs.length} flashcard${pairs.length > 1 ? 's' : ''} added. Scroll down to see them.`)
   }
-  function genQuestions() {
-    const pairs = extractPairs(body)
-    if (pairs.length < 4) return toast('Need at least 4 "Term: definition" lines in your notes to build good questions', 'error')
-    const have = new Set(qs.map(q => q.prompt))
-    const add = makeMcqs(pairs).filter(m => !have.has(m.prompt)).map(m => ({ kind: 'mcq' as const, prompt: m.prompt, options: m.options, correct_index: m.correct_index, model_answer: '', keywords: '', explanation: m.explanation }))
-    setQs(q => [...q, ...add]); toast(`✦ ${add.length} questions made, with realistic wrong answers`)
+  function addGenQuestions(mcqs: GenMcq[]) {
+    setQs(q => [...q, ...mcqs.map(m => ({ kind: 'mcq' as const, prompt: m.prompt, options: m.options, correct_index: m.correct_index, model_answer: '', keywords: '', explanation: m.explanation }))])
+    toast(`✦ ${mcqs.length} question${mcqs.length > 1 ? 's' : ''} added`)
   }
 
   const updQ = (i: number, patch: Partial<QDraft>) => setQs(x => x.map((q, k) => (k === i ? { ...q, ...patch } : q)))
@@ -241,7 +236,7 @@ export default function Editor() {
       <div className="card stack">
         <div className="row between wrap"><h2 style={{ margin: 0 }}>Questions</h2>
           <div className="row wrap">
-            <button className="btn sm primary" onClick={genQuestions} title="Builds multiple-choice questions from Term: definition lines in your notes"><Wand2 /> From my notes</button>
+            <button className="btn sm primary" onClick={() => setMagic('questions')} title="Make quiz questions from the key words in your explanation"><Wand2 /> Make from my notes</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'mcq', prompt: '', options: ['', '', '', ''], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Multiple choice</button>
             <button className="btn sm" onClick={() => setQs(x => [...x, { kind: 'written', prompt: '', options: [], correct_index: 0, model_answer: '', keywords: '', explanation: '' }])}><Plus /> Explain-it-back</button>
           </div></div>
@@ -275,7 +270,7 @@ export default function Editor() {
 
       <div className="card stack">
         <div className="row between wrap"><h2 style={{ margin: 0 }}>Flashcards</h2>
-          <div className="row"><button className="btn sm primary" onClick={genCards}><Wand2 /> From my notes</button><button className="btn sm" onClick={() => setCards(x => [...x, { front: '', back: '' }])}><Plus /> Card</button></div></div>
+          <div className="row"><button className="btn sm primary" onClick={() => setMagic('cards')} title="Make flashcards from the key words in your explanation"><Wand2 /> Make from my notes</button><button className="btn sm" onClick={() => setCards(x => [...x, { front: '', back: '' }])}><Plus /> Card</button></div></div>
         {cards.map((c, i) => (
           <div key={i} className="editor-item">
             <div className="row between"><b>Card {i + 1}</b><button className="btn ghost sm" onClick={() => setCards(x => x.filter((_, k) => k !== i))}><Trash2 /></button></div>
@@ -298,6 +293,10 @@ export default function Editor() {
       </div>
 
       <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn primary lg" onClick={save} disabled={busy}><Save /> {busy ? 'Saving…' : visibility === 'public' ? 'Save & submit' : 'Save'}</button></div>
+      {magic && <NotesMagic body={body} mode={magic} onClose={() => setMagic(null)}
+        haveFronts={cards.map(c => c.front.trim().toLowerCase())} havePrompts={qs.map(q => q.prompt)}
+        onAddCards={addGenCards} onAddQuestions={addGenQuestions}
+        onUseExample={t => { setBody(b => (b.trim() ? b.trimEnd() + '\n\n' : '') + t); toast('Example added to your notes. Now pick what to make.') }} />}
     </div>
   )
 }
