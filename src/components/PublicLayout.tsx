@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from './Logo'
+import { startOneTap } from '../lib/onetap'
 
 export function PublicLayout() {
   const [scrolled, setScrolled] = useState(false)
@@ -11,6 +12,7 @@ export function PublicLayout() {
     return () => window.removeEventListener('scroll', on)
   }, [])
   useEffect(() => { window.scrollTo({ top: 0 }) }, [loc.pathname])
+  useEffect(() => { const t = setTimeout(() => startOneTap(), 900); return () => clearTimeout(t) }, [])
   return (
     <div className="pub">
       <header className={`pub-nav ${scrolled ? 'scrolled' : ''}`}>

@@ -4,7 +4,14 @@
     <meta charset="UTF-8" />
     <script>
       // Work both on the custom domain and on github.io/EduResource/
-      (function () { var b = /^\/EduResource(\/|$)/i.test(location.pathname) ? '/EduResource/' : '/'; var e = document.createElement('base'); e.href = b; document.head.appendChild(e) })()
+      (function () {
+        // One main address (so you sign in once): send old addresses to scientio.web.app, keeping the page you asked for.
+        var main = 'scientio.web.app', h = location.hostname
+        if (h === 'scientio.vexr.dev' || h === 'erdanthecoder.github.io') {
+          location.replace('https://' + main + location.pathname.replace(/^\/EduResource/i, '') + location.search + location.hash); return
+        }
+        var b = /^\/EduResource(\/|$)/i.test(location.pathname) ? '/EduResource/' : '/'; var e = document.createElement('base'); e.href = b; document.head.appendChild(e)
+      })()
     </script>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

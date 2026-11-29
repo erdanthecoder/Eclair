@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Profile } from './types'
+import { stopOneTap } from './onetap'
 
 type Ctx = {
   session: Session | null
@@ -43,12 +44,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       if (!s) { setProfile(null); setNeedsMfa(false); return }
+      stopOneTap()
       if (event === 'SIGNED_IN' || event === 'MFA_CHALLENGE_VERIFIED' || event === 'USER_UPDATED') {
         // defer to avoid deadlocking the auth client inside its own callback
         setTimeout(async () => { await recheckMfa(); await loadProfile() }, 0)
       }
     })
-    return () => { alive = false; sub.subscription.unsubscribe() }
+    let last = 0
+    const onFocus = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 20000) return
+      last = Date.now()
+      supabase.auth.getSession().then(({ data }) => { if (data.session) loadProfile() })
+    }
+    document.addEventListener('visibilitychange', onFocus); window.addEventListener('focus', onFocus)
+    return () => { alive = false; sub.subscription.unsubscribe(); document.removeEventListener('visibilitychange', onFocus); window.removeEventListener('focus', onFocus) }
   }, [loadProfile, recheckMfa])
 
   return (

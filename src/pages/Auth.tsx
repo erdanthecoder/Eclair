@@ -6,6 +6,7 @@ import { supabase, errMsg } from '../lib/supabase'
 import { firebaseReady, googleIdTokenViaFirebase } from '../lib/firebase'
 import { Brand } from '../components/Logo'
 import { StudyScene } from '../components/Art'
+import { startOneTap } from '../lib/onetap'
 
 type Mode = 'signin' | 'signup' | 'reset'
 const APP_URL = window.location.origin + BASE
@@ -75,6 +76,7 @@ export default function AuthPage() {
   }, [])
 
   useEffect(() => { const t = setInterval(() => setWord(w => (w + 1) % ROTATING.length), 2600); return () => clearInterval(t) }, [])
+  useEffect(() => { startOneTap() }, [])
 
   // gentle parallax on the illustration side
   useEffect(() => {

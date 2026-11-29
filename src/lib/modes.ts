@@ -32,6 +32,7 @@ export function setMode(m: Mode) {
 }
 
 export function watchSystemMode() {
+  window.addEventListener('storage', e => { if (e.key === KEY) { const m = getMode(); applyMode(m); window.dispatchEvent(new CustomEvent('revisedu-mode', { detail: m })) } })
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => { if (getMode() === 'auto') applyMode('auto') })
 }
 
