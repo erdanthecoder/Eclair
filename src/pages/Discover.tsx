@@ -17,7 +17,7 @@ export default function Discover() {
   const [sp] = useSearchParams()
   const [subject, setSubject] = useState(sp.get('subject') ?? 'All')
   const { profile } = useAuth()
-  const [curriculum, setCurriculum] = useState<Curriculum | null>((sp.get('system') as Curriculum) || profile?.curriculum || null)
+  const [curriculum, setCurriculum] = useState<Curriculum | null>((sp.get('system') as Curriculum) || null)
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sort, setSort] = useState<'new' | 'top'>('new')
   const [items, setItems] = useState<Resource[] | null>(null)
@@ -34,7 +34,12 @@ export default function Discover() {
         if (term) x = x.or(`title.ilike.%${term}%,summary.ilike.%${term}%,subject.ilike.%${term}%`)
         x = sort === 'top' ? x.order('rating_avg', { ascending: false }).order('rating_count', { ascending: false }) : x.order('created_at', { ascending: false })
         return x.limit(60)
-      }).then(r => setItems(verifiedOnly ? r.filter(i => i.author?.teacher_verified) : r)).catch(() => setItems([]))
+      }).then(r => {
+        const list = verifiedOnly ? r.filter(i => i.author?.teacher_verified) : r
+        // your own system first, then everything else (stable order otherwise)
+        const mine = profile?.curriculum
+        setItems(mine ? [...list.filter(i => i.curriculum === mine), ...list.filter(i => i.curriculum !== mine)] : list)
+      }).catch(() => setItems([]))
     }, 220)
     return () => clearTimeout(t)
   }, [q, subject, verifiedOnly, sort, curriculum])
