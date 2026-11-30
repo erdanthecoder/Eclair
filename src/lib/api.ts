@@ -1,7 +1,8 @@
 import { supabase } from './supabase'
 import type { Resource } from './types'
 
-export const RES_SELECT = '*, author:edu_profiles(*)'
+// The author link must be named explicitly: saves, ratings and attempts also link resources to profiles.
+export const RES_SELECT = '*, author:edu_profiles!edu_resources_author_id_fkey(*)'
 
 export async function fetchResources(build: (q: ReturnType<typeof base>) => ReturnType<typeof base>) {
   const { data, error } = await build(base())
