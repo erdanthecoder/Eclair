@@ -60,7 +60,7 @@ jobs:
           node-version: 22
           cache: npm
       - if: steps.key.outputs.ok == '1'
-        run: npm ci && VITE_BASE=./ npm run build
+        run: npm ci && VITE_BASE=/ npm run build
       - if: steps.key.outputs.ok == '1'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
