@@ -44,7 +44,7 @@ insert into public.edu_resources (id, author_id, title, subject, level, summary,
 - **The beast:** fear, and the evil inside the boys themselves
 
 ## Themes
-Civilisation vs savagery · fear · power · loss of innocence · the darkness inside people.
+Civilisation vs savagery, fear, power, loss of innocence, the darkness inside people.
 
 ## Context
 - **Golding** served in the Royal Navy in **WW2** and saw what humans can do to each other.
@@ -89,7 +89,7 @@ You get an extract (about a page) and a question like *"How does Golding present
 - **L**ink to the question and to context
 
 ## Writer's methods to mention
-Word choice · imagery · symbols · dialogue · short sentences · how the structure changes across chapters.
+Word choice, imagery, symbols, dialogue, short sentences, how the structure changes across chapters.
 
 ## Example (Jack, chapter 4)
 *Golding presents Jack as losing his civilised identity. When he paints his face, "the mask was a thing on its own". The word "mask" suggests he is hiding his real self, so he is free to act savagely without shame. Readers feel uneasy as the choirboy disappears. This links to Golding's view, shaped by WW2, that anyone can become cruel when rules disappear.*$SCI$, 'guide', '3afacda1-7434-40fb-a099-be6fa970d476', '6d2fc187-9538-4cb0-98f4-4ce16a10dbe4', 'public', 'approved', now(), now(), 'british');
@@ -116,7 +116,7 @@ It **explores both sides** of an issue fairly, weighs the strengths and weakness
 4. **Conclusion:** weigh both sides and give your considered view
 
 ## Punctuation for effect
-`?` rhetorical question · `–` dash for a dramatic pause · `( )` brackets for an aside · `:` colon to introduce · `;` semicolon to link two related ideas
+`?` rhetorical question, `–` dash for a dramatic pause, `( )` brackets for an aside, `:` colon to introduce, `;` semicolon to link two related ideas
 
 ## Six sentence patterns
 (Check the wording against your own revision guide.)
@@ -128,10 +128,10 @@ It **explores both sides** of an issue fairly, weighs the strengths and weakness
 - **Without…, without…:** *Without rules, without leaders, a society quickly falls apart.*
 
 ## DAFOREST
-**D**irect address · **A**lliteration · **F**act · **O**pinion · **R**hetorical question · **E**motive language and exaggeration · **S**tatistic · **T**riplet (rule of three)
+**D**irect address, **A**lliteration, **F**act, **O**pinion, **R**hetorical question, **E**motive language and exaggeration, **S**tatistic, **T**riplet (rule of three)
 
 ## Phrase bank
-*It is often claimed that…* · *However, this is only half the story…* · *The truth, perhaps, lies somewhere in between…* · *Weighing up both sides, I believe…*
+*It is often claimed that…*, *However, this is only half the story…*, *The truth, perhaps, lies somewhere in between…*, *Weighing up both sides, I believe…*
 
 > **Marks for writing:** varied sentences, a range of punctuation, ambitious vocabulary, matching the task, accurate spelling and grammar, and varied paragraphs.$SCI$, 'guide', '3afacda1-7434-40fb-a099-be6fa970d476', '527b3d5a-1834-4a55-91d4-2aace578ab14', 'public', 'approved', now(), now(), 'british');
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('4a558c19-9903-413c-b779-a4c6b529ee5a', 'mcq', $SCI$How is discursive writing different from persuasive writing?$SCI$, $SCI$["It only gives one side", "It explores both sides and reaches a balanced conclusion", "It has no conclusion", "It must be a story"]$SCI$::jsonb, 1, $SCI$Persuasive writing argues one side; discursive writing weighs both.$SCI$, 0);
@@ -147,7 +147,7 @@ insert into public.edu_flashcards (resource_id, front, back, position) values ('
 insert into public.edu_flashcards (resource_id, front, back, position) values ('4a558c19-9903-413c-b779-a4c6b529ee5a', $SCI$Without…, without…$SCI$, $SCI$Without rules, without leaders, …$SCI$, 4);
 insert into public.edu_flashcards (resource_id, front, back, position) values ('4a558c19-9903-413c-b779-a4c6b529ee5a', $SCI$Linking phrase$SCI$, $SCI$However, this is only half the story…$SCI$, 5);
 insert into public.edu_resources (id, author_id, title, subject, level, summary, body, kind, book_id, unit_id, visibility, status, submitted_at, review_due_at, curriculum) values ('53a6b8c0-cc23-44d9-a63c-b00ce003231e', 'eaa21f02-6430-4200-ab66-bf2d56e6b33c', $SCI$Powers, significant figures and standard form$SCI$, $SCI$Mathematics$SCI$, 'Year 9', $SCI$Powers of 10 and prefixes, rounding to significant figures, estimating, the index laws and standard form.$SCI$, $SCI$## Powers of 10 and prefixes
-**kilo** = 1000 (1 km = 1000 m) · **centi** = 1/100 · **milli** = 1/1000 (1 mm = 0.001 m)
+**kilo** = 1000 (1 km = 1000 m), **centi** = 1/100, **milli** = 1/1000 (1 mm = 0.001 m)
 
 $$10^3 = 1000 \qquad 10^{-2} = \frac{1}{100} = 0.01$$
 
@@ -201,7 +201,7 @@ insert into public.edu_resources (id, author_id, title, subject, level, summary,
 - **Surface area** = add up the area of **every face**
 
 ## Circles
-**Words:** radius (centre to edge) · diameter (= 2 × radius) · circumference (perimeter) · chord · tangent · arc · sector · segment
+**Words:** radius (centre to edge), diameter (= 2 × radius), circumference (perimeter), chord, tangent, arc, sector, segment
 
 $$A = \pi r^2 \qquad C = \pi d = 2\pi r$$
 Radius 5 cm: $A = \pi \times 25 \approx 78.5$ cm², $C = 10\pi \approx 31.4$ cm.
@@ -214,7 +214,7 @@ In a right-angled triangle, $a^2 + b^2 = c^2$ where c is the **hypotenuse** (lon
 - Finding c: square, **add**, square root.
 - Finding a shorter side: square, **subtract**, square root.
 
-> **Units:** length cm · area cm² · volume cm³.$SCI$, 'formulas', 'd0ce71e1-5ebe-4f5f-bd8e-5f17db1680fb', '0e9beb87-0f7e-4b9b-9be6-27380800ce18', 'public', 'approved', now(), now(), 'british');
+> **Units:** length cm, area cm², volume cm³.$SCI$, 'formulas', 'd0ce71e1-5ebe-4f5f-bd8e-5f17db1680fb', '0e9beb87-0f7e-4b9b-9be6-27380800ce18', 'public', 'approved', now(), now(), 'british');
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('14acec78-2a0e-41b7-8e92-c1c5dafb82ab', 'mcq', $SCI$What is the area of a triangle with base 10 cm and height 6 cm?$SCI$, $SCI$["60 cm²", "30 cm²", "16 cm²", "36 cm²"]$SCI$::jsonb, 1, $SCI$$\frac{1}{2} \times 10 \times 6 = 30$$SCI$, 0);
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('14acec78-2a0e-41b7-8e92-c1c5dafb82ab', 'mcq', $SCI$A trapezium has parallel sides 4 cm and 8 cm and height 5 cm. What is its area?$SCI$, $SCI$["30 cm²", "60 cm²", "17 cm²", "160 cm²"]$SCI$::jsonb, 0, $SCI$$\frac{1}{2}(4 + 8) \times 5 = 30$$SCI$, 1);
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('14acec78-2a0e-41b7-8e92-c1c5dafb82ab', 'mcq', $SCI$Which formula gives the area of a circle?$SCI$, $SCI$["$2\\pi r$", "$\\pi d$", "$\\pi r^2$", "$\\pi r^3$"]$SCI$::jsonb, 2, $SCI$$2\pi r$ and $\pi d$ give the circumference.$SCI$, 2);
@@ -272,7 +272,7 @@ insert into public.edu_flashcards (resource_id, front, back, position) values ('
 insert into public.edu_flashcards (resource_id, front, back, position) values ('b72990cb-8d91-45a4-aedf-5efdffe45cf6', $SCI$Solving inequalities$SCI$, $SCI$Like an equation; keep the sign$SCI$, 5);
 insert into public.edu_flashcards (resource_id, front, back, position) values ('b72990cb-8d91-45a4-aedf-5efdffe45cf6', $SCI$Factorise$SCI$, $SCI$Take out the highest common factor$SCI$, 6);
 insert into public.edu_resources (id, author_id, title, subject, level, summary, body, kind, book_id, unit_id, visibility, status, submitted_at, review_due_at, curriculum) values ('b217b086-b45a-42e8-a3db-21e63315108b', 'eaa21f02-6430-4200-ab66-bf2d56e6b33c', $SCI$8D Unicellular organisms: microbes, disease and ecosystems$SCI$, $SCI$Biology$SCI$, 'Year 9', $SCI$Classification and the five kingdoms, bacteria, protoctists, yeast and fermentation, vaccines and antibiotics, food chains and the carbon cycle.$SCI$, $SCI$## The five kingdoms
-**Animals · Plants · Fungi · Protoctists · Prokaryotes (bacteria)**
+**Animals, Plants, Fungi, Protoctists, Prokaryotes (bacteria)**
 **Viruses** are not in a kingdom, because they are not made of cells and can only reproduce inside other cells.
 
 ## Bacteria (prokaryotes)
@@ -333,7 +333,7 @@ insert into public.edu_resources (id, author_id, title, subject, level, summary,
   magnesium + hydrochloric acid → magnesium chloride + hydrogen
 
 ## Reactivity series (most to least reactive)
-**Potassium · Sodium · Calcium · Magnesium · Aluminium · Zinc · Iron · Copper · Silver · Gold**
+**Potassium, Sodium, Calcium, Magnesium, Aluminium, Zinc, Iron, Copper, Silver, Gold**
 More reactive metals react faster and more violently. Order metals using your observations: bubbles, heat and speed.
 
 ## Gas tests
@@ -354,7 +354,7 @@ They are **harder** because different-sized atoms disrupt the layers, so the lay
 **Gold:** 24 carat = pure gold; 18 carat = 75% gold.
 
 ## Practical skills
-Independent, dependent and control variables · **anomalies** (results that don't fit) · **mean** (ignore anomalies) · **repeatable** (same person gets similar results) vs **reproducible** (someone else gets similar results).$SCI$, 'guide', '6aa736c9-8e07-410e-8726-6cbac7e7552e', '5ff4a8c5-1d9c-496a-a790-1a8e4d18e053', 'public', 'approved', now(), now(), 'british');
+Independent, dependent and control variables, **anomalies** (results that don't fit), **mean** (ignore anomalies), **repeatable** (same person gets similar results) vs **reproducible** (someone else gets similar results).$SCI$, 'guide', '6aa736c9-8e07-410e-8726-6cbac7e7552e', '5ff4a8c5-1d9c-496a-a790-1a8e4d18e053', 'public', 'approved', now(), now(), 'british');
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('094b90dc-6558-458b-9e3a-fdf14ace2b21', 'mcq', $SCI$Which gas gives a 'squeaky pop' with a lighted splint?$SCI$, $SCI$["Oxygen", "Hydrogen", "Carbon dioxide", "Nitrogen"]$SCI$::jsonb, 1, $SCI$Hydrogen burns quickly with a pop.$SCI$, 0);
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('094b90dc-6558-458b-9e3a-fdf14ace2b21', 'mcq', $SCI$What are the products when a metal reacts with an acid?$SCI$, $SCI$["Salt and water", "Salt and hydrogen", "Metal oxide", "Hydroxide and oxygen"]$SCI$::jsonb, 1, $SCI$metal + acid → salt + hydrogen$SCI$, 1);
 insert into public.edu_questions (resource_id, kind, prompt, options, correct_index, explanation, position) values ('094b90dc-6558-458b-9e3a-fdf14ace2b21', 'mcq', $SCI$Which metal is most reactive?$SCI$, $SCI$["Iron", "Copper", "Potassium", "Gold"]$SCI$::jsonb, 2, $SCI$Potassium is at the top of the reactivity series.$SCI$, 2);
@@ -425,23 +425,23 @@ insert into public.edu_resources (id, author_id, title, subject, level, summary,
 | chateo con mis amigos | I chat with my friends |
 
 ## How often
-todos los días (every day) · a veces (sometimes) · normalmente (normally) · una vez a la semana (once a week) · dos veces a la semana (twice a week) · nunca (never)
+todos los días (every day), a veces (sometimes), normalmente (normally), una vez a la semana (once a week), dos veces a la semana (twice a week), nunca (never)
 
 ## Opinions and reasons
-me gusta (I like) · me encanta (I love) · no me gusta nada (I don't like at all) · odio (I hate) · prefiero (I prefer)
+me gusta (I like), me encanta (I love), no me gusta nada (I don't like at all), odio (I hate), prefiero (I prefer)
 **…porque es** divertido (fun) / aburrido (boring) / relajante (relaxing) / estresante (stressful)
 
 ## Free time and weekends
-salgo con mis amigos (I go out with my friends) · voy al cine (I go to the cinema) · voy al parque (I go to the park) · leo (I read) · hago deporte (I do sport)
+salgo con mis amigos (I go out with my friends), voy al cine (I go to the cinema), voy al parque (I go to the park), leo (I read), hago deporte (I do sport)
 
 ## Making plans
-¿Quieres ir a…? (Do you want to go to…?) · Sí, vale (Yes, OK) · Lo siento, no puedo (Sorry, I can't) · Tengo que hacer mis deberes (I have to do my homework) · ¿Dónde quedamos? (Where shall we meet?) · ¿A qué hora quedamos? (What time shall we meet?)
+¿Quieres ir a…? (Do you want to go to…?), Sí, vale (Yes, OK), Lo siento, no puedo (Sorry, I can't), Tengo que hacer mis deberes (I have to do my homework), ¿Dónde quedamos? (Where shall we meet?), ¿A qué hora quedamos? (What time shall we meet?)
 
 ## The past: last weekend
-fui (I went) · jugué (I played) · vi (I watched/saw) · comí (I ate) · compré (I bought) · fue genial (it was great) · fue un desastre (it was a disaster)
+fui (I went), jugué (I played), vi (I watched/saw), comí (I ate), compré (I bought), fue genial (it was great), fue un desastre (it was a disaster)
 
 ## The future: voy a + infinitive
-voy a jugar (I'm going to play) · voy a ir (I'm going to go)
+voy a jugar (I'm going to play), voy a ir (I'm going to go)
 
 > **Top-mark tip:** use **past, present and future** in one answer, plus opinions with reasons.
 > *El fin de semana pasado **fui** al cine. **Normalmente juego** a los videojuegos porque es divertido. Mañana **voy a** ver vídeos.*$SCI$, 'notes', '35796175-6d61-4acf-b495-fbf3317c5caf', '92f501f9-aafb-481a-b9b5-94919478af40', 'public', 'approved', now(), now(), 'british');

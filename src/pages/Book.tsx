@@ -108,7 +108,7 @@ export default function BookPage() {
         return (
           <section key={u.id}>
             <div className="section-title" style={{ marginTop: 10 }}>
-              <h2>Unit {i + 1} · {u.title}</h2>
+              <h2>Unit {i + 1}: {u.title}</h2>
               {mine && <div className="row" style={{ gap: 4 }}>
                 <button className="btn ghost sm" onClick={() => move(i, -1)} disabled={i === 0}><ArrowUp /></button>
                 <button className="btn ghost sm" onClick={() => move(i, 1)} disabled={i === units.length - 1}><ArrowDown /></button>

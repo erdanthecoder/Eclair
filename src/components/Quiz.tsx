@@ -139,12 +139,12 @@ export function Quiz({ questions, onDone, allowExam = true, startMode }: { quest
       <button className="mode-card" onClick={() => setMode('practice')}>
         <div className="mc-icon"><Brain /></div><h3 style={{ margin: 0 }}>Practice mode</h3>
         <span className="muted">Instant feedback, explanations, a 50/50 helper and streaks. Say how sure you are and we'll catch misconceptions.</span>
-        <span className="faint">{questions.length} questions · no time limit</span>
+        <span className="faint">{questions.length} questions, no time limit</span>
       </button>
       <button className="mode-card" onClick={() => setMode('exam')}>
         <div className="mc-icon" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}><GraduationCap /></div><h3 style={{ margin: 0 }}>Exam mode</h3>
         <span className="muted">Shuffled, timed, no hints, just like the real thing. Full review at the end.</span>
-        <span className="faint">{questions.length} questions · {Math.ceil(questions.length * 75 / 60)} min</span>
+        <span className="faint">{questions.length} questions in {Math.ceil(questions.length * 75 / 60)} min</span>
       </button>
     </div>
   )

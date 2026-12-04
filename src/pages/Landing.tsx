@@ -24,7 +24,7 @@ function DemoQuestion() {
   const done = picked !== null && conf !== null
   return (
     <div className="demo-q">
-      <div className="eyebrow">Try it · Biology</div>
+      <div className="eyebrow">Try it: Biology</div>
       <b className="demo-prompt">Which gas do plants take in for photosynthesis?</b>
       <div className="stack" style={{ gap: 8 }}>
         {opts.map((o, i) => (
@@ -86,7 +86,7 @@ export default function Landing() {
         <div className="land-visual a-in" style={{ ['--d' as string]: '300ms' }}>
           <div className="owl-halo" />
           <img className="owl-big" src={`${BASE}logo.png`} alt="Scientio logo" />
-          <div className="float-card fc-1"><div className="fc-ic" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}><AlertTriangle size={16} /></div><div><b>Fix 2 misconceptions</b><span>2 min · do these first</span></div></div>
+          <div className="float-card fc-1"><div className="fc-ic" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}><AlertTriangle size={16} /></div><div><b>Fix 2 misconceptions</b><span>2 minutes, do these first</span></div></div>
           <div className="float-card fc-2"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" stroke="var(--surface-2)" strokeWidth="6" fill="none" /><circle cx="22" cy="22" r="17" stroke="var(--success)" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="107" strokeDashoffset="25" transform="rotate(-90 22 22)" /></svg><div><b>Biology 78%</b><span>Memory map</span></div></div>
           <div className="float-card fc-3"><div className="fc-ic" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}><CalendarClock size={16} /></div><div><b>Chemistry exam</b><span>in 6 days</span></div></div>
         </div>

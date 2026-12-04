@@ -33,7 +33,7 @@ export default function ProfilePage() {
         <Avatar url={p.avatar_url} name={p.display_name} size={112} />
         <div className="info">
           <h1 className="row" style={{ gap: 6, margin: 0 }}>{p.display_name}<NameBadges p={p} size={22} /></h1>
-          <div className="faint">{p.username ? `@${p.username}` : ''} · Joined {new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</div>
+          <div className="faint">{p.username ? `@${p.username}  ` : ''}Joined {new Date(p.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</div>
         </div>
         {me?.id === p.id && <Link to="/settings" className="btn"><Pencil /> Edit profile</Link>}
       </div>

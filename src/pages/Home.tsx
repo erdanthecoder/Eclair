@@ -1,49 +1,49 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Sparkles, Plus, Layers, BookMarked, Brain, AlertTriangle, Target, RotateCcw, Timer, Compass, Check, CalendarClock, Trash2, Flame, Trophy } from 'lucide-react'
+import { Check, ChevronRight, Plus, Trash2, Flame, Layers, PenLine, BookOpen, NotebookPen, Timer, AlertTriangle, Compass, Target, Lock,
+  Trophy, Zap, Brain, Award, GraduationCap, PencilRuler, Library, Medal, ScrollText } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase, errMsg } from '../lib/supabase'
-import { fetchResources, dueCount, RES_SELECT } from '../lib/api'
-import type { Resource } from '../lib/types'
+import { dueCount } from '../lib/api'
 import { SUBJECTS } from '../lib/types'
-import { ResourceCard } from '../components/ResourceCard'
 import { useFocus } from '../lib/focus'
+import { useGame } from '../lib/gamectx'
 import { useToast } from '../components/Toast'
-import { CountUp } from '../components/CountUp'
-import { activity, buildPlan, computeMastery, daysUntil, headline, openMistakes, type AttemptRow, type Exam, type LogRow, type PlanItem } from '../lib/smart'
+import { activity, computeMastery, daysUntil, openMistakes, type AttemptRow, type Exam, type LogRow } from '../lib/smart'
+import { levelOf, titleOf, DAILY_GOAL, achievementState } from '../lib/game'
+import { masteryOf, nextStep, type StepId } from '../lib/mastery'
 
-const PLAN_ICON = { misconceptions: AlertTriangle, cards: Layers, practice: Target, missed: RotateCcw, focus: Timer, explore: Compass }
-const todayKey = () => `revisedu-plan-${new Date().toDateString()}`
-
-function Ring({ value, color, size = 92 }: { value: number; color: string; size?: number }) {
-  const r = size / 2 - 7, C = 2 * Math.PI * r
-  const [v, setV] = useState(0)
-  useEffect(() => { const t = requestAnimationFrame(() => setV(value)); return () => cancelAnimationFrame(t) }, [value])
-  return (
-    <div className="ring" style={{ width: size, height: size }}>
-      <svg width={size} height={size}>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--surface-2)" strokeWidth="9" fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - v)} />
-      </svg>
-      <div className="ring-val">{Math.round(value * 100)}%</div>
-    </div>
-  )
+type Log = Omit<LogRow, 'kind'> & { kind: LogRow['kind'] | 'note' | 'create'; resource_id: string | null }
+type Res = { id: string; title: string; subject: string; body: string; q: { count: number }[]; c: { count: number }[] }
+type Task = {
+  id: string; title: string; sub: string; xp: number; icon: typeof Check
+  done: boolean; progress?: [number, number]; href?: string; action?: () => void
 }
+
+const BADGE_ICON: Record<string, typeof Check> = {
+  'first-quiz': Target, 'note-1': NotebookPen, 'streak-3': Flame, perfect: Medal, 'cards-100': Layers, 'focus-60': Timer,
+  creator: PencilRuler, 'quiz-10': Zap, stuck: Brain, 'streak-7': Trophy, 'notes-10': ScrollText, 'level-5': GraduationCap,
+}
+const STEP_ICON: Record<StepId, typeof Check> = { learn: BookOpen, notes: NotebookPen, practise: PenLine, cards: Layers, mastered: Award }
+const STEP_MODE: Record<StepId, string> = { learn: '', notes: '?mode=notes', practise: '?mode=quiz', cards: '?mode=cards', mastered: '' }
+const STEP_KIND: Record<StepId, Log['kind']> = { learn: 'read', notes: 'note', practise: 'quiz', cards: 'cards', mastered: 'read' }
+const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
+const manualKey = () => `scientio-tasks-${new Date().toDateString()}`
 
 export default function Home() {
   const { profile } = useAuth()
+  const { stats, mastery: mrows } = useGame()
   const focus = useFocus()
   const nav = useNavigate()
   const toast = useToast()
   const [sp, setSp] = useSearchParams()
   const [attempts, setAttempts] = useState<AttemptRow[] | null>(null)
   const [exams, setExams] = useState<Exam[]>([])
-  const [log, setLog] = useState<LogRow[]>([])
+  const [log, setLog] = useState<Log[]>([])
   const [due, setDue] = useState(0)
-  const [fresh, setFresh] = useState(0)
-  const [mine, setMine] = useState<Resource[] | null>(null)
-  const [saved, setSaved] = useState<Resource[]>([])
-  const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(todayKey()) || '[]') } catch { return [] } })
+  const [res, setRes] = useState<Res[]>([])
+  const [noted, setNoted] = useState<Set<string>>(new Set())
+  const [ticked, setTicked] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(manualKey()) || '[]') } catch { return [] } })
   const [showExam, setShowExam] = useState(sp.get('exam') === 'new')
   const [ex, setEx] = useState({ subject: profile?.subjects[0] ?? 'Mathematics', title: '', exam_date: '' })
 
@@ -56,184 +56,241 @@ export default function Home() {
       .eq('user_id', uid).order('created_at', { ascending: false }).limit(300)
       .then(({ data }) => setAttempts((data ?? []) as unknown as AttemptRow[]))
     loadExams()
-    const since = new Date(Date.now() - 130 * 86400000).toISOString()
-    supabase.from('edu_study_log').select('kind, amount, created_at, subject').eq('user_id', uid).gte('created_at', since).limit(5000)
-      .then(({ data }) => setLog((data ?? []) as LogRow[]))
     dueCount(uid).then(setDue)
-    ;(async () => {
-      const { data: s } = await supabase.from('edu_saves').select('resource_id').eq('user_id', uid)
-      const ids = (s ?? []).map(x => x.resource_id)
-      if (!ids.length) return
-      const { count: all } = await supabase.from('edu_flashcards').select('id', { count: 'exact', head: true }).in('resource_id', ids.slice(0, 100))
-      const { count: seen } = await supabase.from('edu_card_progress').select('card_id', { count: 'exact', head: true }).eq('user_id', uid)
-      setFresh(Math.max(0, (all ?? 0) - (seen ?? 0)))
-    })()
-    fetchResources(q => q.eq('author_id', uid).order('updated_at', { ascending: false }).limit(6)).then(setMine).catch(() => setMine([]))
-    supabase.from('edu_saves').select(`resource:edu_resources(${RES_SELECT})`).eq('user_id', uid).order('created_at', { ascending: false }).limit(6)
-      .then(({ data }) => setSaved(((data ?? []) as unknown as { resource: Resource | null }[]).map(x => x.resource).filter(Boolean) as Resource[]))
+    supabase.from('edu_notes').select('resource_id').eq('user_id', uid).not('resource_id', 'is', null)
+      .then(({ data }) => setNoted(new Set((data ?? []).map(n => n.resource_id as string))))
+    const since = new Date(Date.now() - 130 * 86400000).toISOString()
+    supabase.from('edu_study_log').select('kind, amount, created_at, subject, resource_id').eq('user_id', uid).gte('created_at', since)
+      .order('created_at', { ascending: false }).limit(5000)
+      .then(({ data }) => setLog((data ?? []) as Log[]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile])
 
-  const smart = useMemo(() => {
-    const a = attempts ?? []
-    const mastery = computeMastery(a, exams)
-    const mistakes = openMistakes(a)
-    const act = activity(log)
-    const plan = buildPlan({ due, fresh, mistakes, mastery, todayPts: act.todayPts })
-    const planMin = plan.filter(p => !done.includes(p.id)).reduce((m, p) => m + p.minutes, 0)
-    return { mastery, mistakes, act, plan, planMin, line: headline(mastery, act.streak, planMin) }
-  }, [attempts, exams, log, due, fresh, done])
+  // the topics you're in the middle of: anything you touched recently, newest first
+  const recentIds = useMemo(() => {
+    const ids: string[] = []
+    for (const l of log) if (l.resource_id && !ids.includes(l.resource_id)) ids.push(l.resource_id)
+    for (const id of Object.keys(mrows)) if (!ids.includes(id)) ids.push(id)
+    return ids.slice(0, 12)
+  }, [log, mrows])
 
-  function toggle(id: string) {
-    const next = done.includes(id) ? done.filter(x => x !== id) : [...done, id]
-    setDone(next)
-    try { localStorage.setItem(todayKey(), JSON.stringify(next)) } catch { /* ignore */ }
+  useEffect(() => {
+    if (!recentIds.length) return
+    supabase.from('edu_resources').select('id, title, subject, body, q:edu_questions(count), c:edu_flashcards(count)').in('id', recentIds)
+      .then(({ data }) => setRes(((data ?? []) as unknown as Res[]).sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id))))
+  }, [recentIds])
+
+  const topics = useMemo(() => res.map(r => {
+    const m = mrows[r.id]
+    const shape = { hasBody: !!r.body?.trim(), hasQuestions: (r.q[0]?.count ?? 0) > 0, hasCards: (r.c[0]?.count ?? 0) > 0 }
+    return { r, mv: masteryOf(m, shape), next: nextStep(m, { ...shape, hasNote: noted.has(r.id) }) }
+  }), [res, mrows, noted])
+
+  const act = useMemo(() => activity(log as LogRow[]), [log])
+  const today = useMemo(() => {
+    const t = log.filter(l => isToday(l.created_at))
+    const sum = (k: Log['kind']) => t.filter(l => l.kind === k).reduce((s, l) => s + l.amount, 0)
+    return { rows: t, cards: sum('cards'), focus: sum('focus'), quiz: sum('quiz'), notes: sum('note') }
+  }, [log])
+  const subjects = useMemo(() => computeMastery(attempts ?? [], exams), [attempts, exams])
+  const mistakes = useMemo(() => openMistakes(attempts ?? []), [attempts])
+
+  const tasks = useMemo<Task[]>(() => {
+    const list: Task[] = []
+    const mis = mistakes.misconceptions.length
+    if (mis) list.push({ id: 'mis', icon: AlertTriangle, title: `Fix ${mis} answer${mis > 1 ? 's' : ''} you were sure about`, sub: 'You felt confident but got them wrong. These matter most.', xp: mis * 10, done: false, href: '/revise?tab=missed' })
+
+    const cardGoal = Math.min(Math.max(due, today.cards ? 0 : 10), 30)
+    if (due > 0 || today.cards > 0) {
+      const goal = Math.max(cardGoal, Math.min(today.cards, 30)) || 10
+      list.push({ id: 'cards', icon: Layers, title: `Review ${goal} flashcards`, sub: due ? `${due} are due. Catch them before you forget.` : 'Keep them fresh.', xp: goal * 3, done: today.cards >= goal, progress: [Math.min(today.cards, goal), goal], href: '/revise' })
+    }
+
+    for (const t of topics.filter(t => t.next.id !== 'mastered').slice(0, 2)) {
+      const kind = STEP_KIND[t.next.id]
+      const doneToday = today.rows.some(l => l.resource_id === t.r.id && l.kind === kind)
+      list.push({
+        id: `t-${t.r.id}`, icon: STEP_ICON[t.next.id], title: `${t.next.label}: ${t.r.title}`, sub: t.next.why,
+        xp: t.next.id === 'learn' ? 15 : t.next.id === 'notes' ? 5 : t.next.id === 'practise' ? Math.max(30, (t.r.q[0]?.count ?? 3) * 10) : 30,
+        done: doneToday, href: `/r/${t.r.id}${STEP_MODE[t.next.id]}`,
+      })
+    }
+
+    const weak = subjects.find(s => s.strength < .7 && s.lastResource && !topics.slice(0, 2).some(t => t.r.id === s.lastResource!.id))
+    if (weak) list.push({
+      id: `s-${weak.subject}`, icon: Target, title: `Practise ${weak.subject}`,
+      sub: weak.examInDays !== null ? `Exam in ${weak.examInDays} days and you're at ${Math.round(weak.strength * 100)}%.` : `It's at ${Math.round(weak.strength * 100)}% and fading.`,
+      xp: 50, done: today.rows.some(l => l.kind === 'quiz' && l.subject === weak.subject), href: `/r/${weak.lastResource!.id}?mode=quiz`,
+    })
+
+    if (!topics.length && !list.length) list.push({ id: 'find', icon: Compass, title: 'Pick a topic to start', sub: 'Open anything in Discover. Your tasks build themselves from what you study.', xp: 15, done: today.rows.length > 0, href: '/discover' })
+    list.push({ id: 'note', icon: NotebookPen, title: 'Write one note in your own words', sub: 'Even three lines. Writing it down is half of remembering it.', xp: 5, done: today.notes > 0, href: topics[0] ? `/r/${topics[0].r.id}?mode=notes` : '/library?tab=notes' })
+    list.push({ id: 'focus', icon: Timer, title: 'Do 25 minutes of focus', sub: focus.on ? 'Running now. Keep going.' : 'Phone away. The timer counts it for you.', xp: 50, done: today.focus >= 25, progress: [Math.min(today.focus, 25), 25], action: () => (focus.on ? nav('/revise') : focus.start(25)) })
+    return list.map(t => ({ ...t, done: t.done || ticked.includes(t.id) }))
+  }, [mistakes, due, today, topics, subjects, ticked, focus, nav])
+
+  function tick(id: string) {
+    const next = ticked.includes(id) ? ticked.filter(x => x !== id) : [...ticked, id]
+    setTicked(next)
+    try { localStorage.setItem(manualKey(), JSON.stringify(next)) } catch { /* ignore */ }
   }
-  function open(p: PlanItem) {
-    if (p.kind === 'focus') { focus.start(25); toggle(p.id); return }
-    if (p.href) nav(p.href, { viewTransition: true })
-  }
+  function go(t: Task) { if (t.action) t.action(); else if (t.href) nav(t.href, { viewTransition: true }) }
+
   async function addExam(e: FormEvent) {
     e.preventDefault(); if (!profile) return
     const { error } = await supabase.from('edu_exams').insert({ ...ex, title: ex.title.trim() || `${ex.subject} exam`, user_id: profile.id })
     if (error) return toast(errMsg(error), 'error')
-    setShowExam(false); setSp({}); setEx({ ...ex, title: '', exam_date: '' }); toast('Exam added. Your plan now prioritises it.'); loadExams()
+    setShowExam(false); setSp({}); setEx({ ...ex, title: '', exam_date: '' }); toast('Exam added. Your tasks will lean towards it.'); loadExams()
   }
-  async function delExam(id: string) {
-    await supabase.from('edu_exams').delete().eq('id', id); loadExams()
-  }
+  async function delExam(id: string) { await supabase.from('edu_exams').delete().eq('id', id); loadExams() }
 
+  const lv = levelOf(stats.xp)
+  const goalPct = Math.min(1, stats.today / DAILY_GOAL)
+  const doneCount = tasks.filter(t => t.done).length
+  const left = tasks.filter(t => !t.done).reduce((s, t) => s + t.xp, 0)
+  const badges = achievementState(stats, act.streak)
+  const earned = badges.filter(b => b.unlocked).length
   const hour = new Date().getHours()
-  const greet = hour < 5 ? 'Up late' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const hello = hour < 5 ? 'Still up' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'
   const first = profile?.display_name.split(' ')[0]
-  const doneCount = smart.plan.filter(p => done.includes(p.id)).length
-  const strengthColor = (s: number) => (s >= .75 ? 'var(--success)' : s >= .45 ? 'var(--amber)' : 'var(--coral)')
 
   return (
-    <>
-      <section className="greet">
-        <div className="stack" style={{ gap: 6, justifyContent: 'center' }}>
-          <div className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1 className="greet-title">{greet},<br /><span className="hl hl-draw">{first}</span> <em>let's revise.</em></h1>
-          <p className="muted" style={{ fontSize: '1.08rem', maxWidth: 520 }}>{attempts === null ? 'Reading your progress…' : smart.line}</p>
-          <div className="row wrap" style={{ marginTop: 6 }}>
-            <Link to="/revise" viewTransition className="btn primary lg"><Sparkles /> Start Revision Mix</Link>
-            <button className="btn lg" onClick={() => (focus.on ? focus.stop() : focus.start(25))}><Timer /> {focus.on ? 'Stop focus' : 'Focus 25'}</button>
-          </div>
+    <div className="home">
+      <header className="home-head">
+        <div>
+          <div className="home-date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1 className="home-hello">{hello}, {first}.</h1>
+          <p className="home-line">
+            {doneCount === tasks.length && tasks.length > 0 ? 'Everything on today\'s list is done. Anything extra is a bonus.'
+              : doneCount === 0 ? `${tasks.length} things on your list today, worth ${left} XP.`
+              : `${doneCount} done, ${tasks.length - doneCount} to go. ${left} XP still on the table.`}
+          </p>
         </div>
+      </header>
 
-        <div className="plan">
-          <div className="plan-orb" />
-          <div className="row between" style={{ position: 'relative' }}>
-            <div><div className="eyebrow">Today's plan · made for you</div><h2 style={{ margin: '4px 0 0' }}>{smart.planMin > 0 ? `${smart.planMin} minutes` : 'All done ✦'}</h2></div>
-            <div style={{ textAlign: 'right' }}><div style={{ font: '800 1.6rem var(--font-display)' }}>{doneCount}/{smart.plan.length}</div><div className="eyebrow">done</div></div>
-          </div>
-          <div className="stack" style={{ gap: 8, marginTop: 14, position: 'relative' }}>
-            {smart.plan.map(p => {
-              const Icon = PLAN_ICON[p.kind]
-              const isDone = done.includes(p.id)
-              return (
-                <div key={p.id} className={`plan-item ${isDone ? 'done' : ''}`} role="button" tabIndex={0} onClick={() => open(p)} onKeyDown={e => e.key === 'Enter' && open(p)} style={{ cursor: 'pointer' }}>
-                  <button className={`plan-check ${isDone ? 'on' : ''}`} aria-label={isDone ? 'Mark not done' : 'Mark done'} onClick={e => { e.stopPropagation(); toggle(p.id) }}>{isDone && <Check />}</button>
-                  <div className="pi-icon"><Icon /></div>
-                  <div style={{ minWidth: 0 }}><div className="pi-title">{p.title}</div><div className="pi-sub">{p.sub}</div></div>
-                  <div className="pi-min">{p.minutes} min</div>
-                </div>
-              )
-            })}
-          </div>
+      <section className="player" aria-label="Your progress">
+        <div className="pl-level">
+          <div className="pl-badge">{lv.level}</div>
+          <div><b>{titleOf(lv.level)}</b><span>Level {lv.level}</span></div>
         </div>
+        <div className="pl-bar">
+          <div className="pl-bar-top"><span>{stats.xp.toLocaleString()} XP</span><span>{lv.toNext} to level {lv.level + 1}</span></div>
+          <div className="pl-track"><i style={{ width: `${lv.progress * 100}%` }} /></div>
+        </div>
+        <div className="pl-goal" title="Daily goal">
+          <svg viewBox="0 0 36 36" width="44" height="44"><circle cx="18" cy="18" r="15" className="pg-bg" /><circle cx="18" cy="18" r="15" className="pg-fg" strokeDasharray={`${goalPct * 94.2} 94.2`} /></svg>
+          <div><b>{Math.min(stats.today, DAILY_GOAL)}/{DAILY_GOAL}</b><span>today's goal</span></div>
+        </div>
+        <div className="pl-streak"><Flame className={act.streak ? 'lit' : ''} /><div><b>{act.streak}</b><span>{act.streak === 1 ? 'day' : 'days'} in a row</span></div></div>
       </section>
 
-      <div className="stat-row" style={{ marginTop: 20 }}>
-        <div className="stat-card reveal"><b><span className="streak-flame" style={{ fontSize: '1.4rem' }}>🔥</span> <CountUp value={smart.act.streak} /></b><span>Day streak</span></div>
-        <div className="stat-card reveal"><b><CountUp value={due} /></b><span>Cards due now</span></div>
-        <div className="stat-card reveal"><b><CountUp value={smart.mistakes.misconceptions.length} /></b><span>Misconceptions to fix</span></div>
-        <div className="stat-card reveal"><b><CountUp value={smart.act.weekMinutes} /><small style={{ fontSize: '1rem' }}>m</small></b><span>Studied this week</span></div>
-      </div>
+      <div className="home-cols">
+        <section className="todo" aria-label="Today's tasks">
+          <div className="todo-head">
+            <h2>Today</h2>
+            <span>{doneCount} of {tasks.length}</span>
+          </div>
+          <ol className="todo-list">
+            {tasks.map(t => {
+              const Icon = t.icon
+              return (
+                <li key={t.id} className={t.done ? 'done' : ''}>
+                  <button className="todo-check" onClick={() => tick(t.id)} aria-label={t.done ? 'Mark as not done' : 'Mark as done'} aria-pressed={t.done}>{t.done && <Check />}</button>
+                  <button className="todo-main" onClick={() => go(t)}>
+                    <span className="todo-title"><Icon /> {t.title}</span>
+                    <span className="todo-sub">{t.sub}</span>
+                    {t.progress && !t.done && t.progress[0] > 0 && <span className="todo-prog"><i style={{ width: `${t.progress[0] / t.progress[1] * 100}%` }} /><em>{t.progress[0]} of {t.progress[1]}</em></span>}
+                  </button>
+                  <span className="todo-xp">+{t.xp}</span>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="todo-foot">Tasks tick themselves when you do them. You can tick them by hand too.</p>
+        </section>
 
-      <div className="grid cols-2" style={{ marginTop: 20, alignItems: 'start' }}>
-        <div className="card stack">
-          <div className="row between"><h2 style={{ margin: 0 }}><Brain size={20} style={{ verticalAlign: -3 }} /> Memory map</h2><span className="faint">fades unless practised</span></div>
-          {smart.mastery.length === 0 ? (
-            <div className="faint">Take a quiz on any resource. Your memory of each subject appears here and fades realistically over time.</div>
-          ) : (
-            <div className="mastery">
-              {smart.mastery.slice(0, 6).map(m => (
-                <Link key={m.subject} to={m.lastResource ? `/r/${m.lastResource.id}?mode=quiz` : `/discover?subject=${encodeURIComponent(m.subject)}`} viewTransition className="ring-card card hover" style={{ color: 'var(--text)', padding: 14 }}>
-                  <Ring value={m.strength} color={strengthColor(m.strength)} />
-                  <b>{m.subject}</b>
-                  <span className="faint">{m.sessions === 0 ? 'Not started' : m.retention < .5 ? 'Fading, revise soon' : `${Math.round(m.accuracy * 100)}% accuracy`}</span>
-                  {m.examInDays !== null && <span className="chip warn"><CalendarClock /> {m.examInDays}d to exam</span>}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+        <aside className="home-side">
+          <section className="side-block">
+            <div className="side-head"><h2>Carry on</h2><Link to="/library" viewTransition>Library <ChevronRight /></Link></div>
+            {topics.length === 0 ? (
+              <p className="side-empty">Topics you open will show up here with how well you know them. <Link to="/discover" viewTransition>Find one in Discover</Link>.</p>
+            ) : (
+              <ul className="carry">
+                {topics.slice(0, 5).map(({ r, mv, next }) => (
+                  <li key={r.id}>
+                    <Link to={`/r/${r.id}${STEP_MODE[next.id]}`} viewTransition>
+                      <span className="carry-top"><b>{r.title}</b><em className={`stage-${mv.stage.tone}`}>{mv.pct}%</em></span>
+                      <span className="carry-bar"><i className={`stage-${mv.stage.tone}`} style={{ width: `${Math.max(mv.pct, 3)}%` }} /></span>
+                      <span className="carry-next">{r.subject}<span className="sep" />{next.id === 'mastered' ? 'Mastered' : `Next: ${next.label.toLowerCase()}`}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-        <div className="stack">
-          <div className="card stack">
-            <div className="row between"><h2 style={{ margin: 0 }}><CalendarClock size={20} style={{ verticalAlign: -3 }} /> Exams</h2>
-              <button className="btn sm" onClick={() => setShowExam(s => !s)}><Plus /> Add</button></div>
+          <section className="side-block">
+            <div className="side-head"><h2>Exams</h2><button className="linkish" onClick={() => setShowExam(s => !s)}><Plus /> Add</button></div>
             {showExam && (
               <form className="stack" style={{ gap: 8 }} onSubmit={addExam}>
-                <div className="grid cols-2" style={{ gap: 8 }}>
-                  <select className="input" value={ex.subject} onChange={e => setEx({ ...ex, subject: e.target.value })}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select>
-                  <input className="input" type="date" required min={new Date().toISOString().slice(0, 10)} value={ex.exam_date} onChange={e => setEx({ ...ex, exam_date: e.target.value })} />
-                </div>
-                <input className="input" maxLength={120} placeholder="e.g. Paper 1, Mock, Final (optional)" value={ex.title} onChange={e => setEx({ ...ex, title: e.target.value })} />
+                <select className="input" value={ex.subject} onChange={e => setEx({ ...ex, subject: e.target.value })}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select>
+                <input className="input" type="date" required min={new Date().toISOString().slice(0, 10)} value={ex.exam_date} onChange={e => setEx({ ...ex, exam_date: e.target.value })} />
+                <input className="input" maxLength={120} placeholder="Name, like Paper 1 (optional)" value={ex.title} onChange={e => setEx({ ...ex, title: e.target.value })} />
                 <button className="btn primary" style={{ alignSelf: 'flex-start' }}>Save exam</button>
               </form>
             )}
-            {exams.length === 0 && !showExam && <div className="faint">Add your exam dates and your daily plan prioritises whatever is closest and weakest.</div>}
+            {exams.length === 0 && !showExam && <p className="side-empty">Add an exam date and your tasks start leaning towards it.</p>}
             {exams.map(e => {
               const d = daysUntil(e.exam_date)
               return (
-                <div key={e.id} className="exam-row">
-                  <div className="exam-days" style={{ color: d <= 7 ? 'var(--coral)' : 'var(--text)' }}>{d}<small>{d === 1 ? 'day' : 'days'}</small></div>
-                  <div style={{ flex: 1, minWidth: 0 }}><b>{e.title}</b><div className="faint">{e.subject} · {new Date(e.exam_date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div></div>
+                <div key={e.id} className="exam-line">
+                  <span className={`exam-d ${d <= 7 ? 'soon' : ''}`}>{d}<small>{d === 1 ? 'day' : 'days'}</small></span>
+                  <span className="exam-what"><b>{e.title}</b><small>{e.subject}, {new Date(e.exam_date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span>
                   <button className="btn ghost sm" onClick={() => delExam(e.id)} aria-label="Remove exam"><Trash2 /></button>
                 </div>
               )
             })}
-          </div>
-
-          <div className="card stack">
-            <div className="row between"><h2 style={{ margin: 0 }}><Flame size={20} style={{ verticalAlign: -3, color: 'var(--coral)' }} /> Activity</h2><span className="faint">{smart.act.streak} day streak</span></div>
-            <div className="heat" aria-label="Study activity over the last 18 weeks">
-              {smart.act.cells.map((c, i) => <i key={i} data-l={c.level} title={`${c.date.toDateString()}: ${Math.round(c.pts)} pts`} />)}
-            </div>
-            <div className="row faint" style={{ gap: 6, fontSize: '.75rem' }}>Less <span className="heat" style={{ gridTemplateRows: '13px' }}>{[0, 1, 2, 3, 4].map(l => <i key={l} data-l={l} />)}</span> More</div>
-          </div>
-        </div>
+          </section>
+        </aside>
       </div>
 
-      <div className="section-title"><h2><Layers size={20} /> Your resources</h2><Link to="/library" viewTransition className="btn sm">See all</Link></div>
-      {mine === null ? <div className="grid cols-3">{[1, 2, 3].map(i => <div key={i} className="skeleton" style={{ height: 220 }} />)}</div>
-        : mine.length === 0 ? <div className="empty"><Layers /><div>Make your own revision: notes, formulas, questions and flashcards.</div><Link to="/create" className="btn primary" style={{ marginTop: 12 }}><Plus /> Create your first</Link></div>
-        : <div className="grid cols-3">{mine.map(r => <div key={r.id} className="reveal"><ResourceCard r={r} showStatus /></div>)}</div>}
-
-      {saved.length > 0 && <>
-        <div className="section-title"><h2><BookMarked size={20} /> Saved for later</h2></div>
-        <div className="grid cols-3">{saved.map(r => <div key={r.id} className="reveal"><ResourceCard r={r} /></div>)}</div>
-      </>}
-
-      {attempts && attempts.length > 0 && <>
-        <div className="section-title"><h2><Trophy size={20} /> Recent quizzes</h2></div>
-        <div className="grid cols-3">
-          {attempts.slice(0, 6).map((a, i) => {
-            const pct = a.total ? Math.round(a.score / a.total * 100) : 0
-            return (
-              <Link key={i} to={a.resource ? `/r/${a.resource.id}?mode=quiz` : '#'} viewTransition className="card hover reveal" style={{ color: 'var(--text)' }}>
-                <div className="row between"><span className="chip primary">{a.resource?.subject ?? '—'}</span><span className="faint">{new Date(a.created_at).toLocaleDateString()}</span></div>
-                <h3 style={{ margin: '10px 0 8px' }}>{a.resource?.title ?? 'Deleted resource'}</h3>
-                <div className="progress"><div style={{ width: `${pct}%` }} /></div>
-                <div className="faint" style={{ marginTop: 6 }}>{a.score}/{a.total} correct · {pct}%{a.confident_wrong?.length ? ` · ${a.confident_wrong.length} misconception${a.confident_wrong.length > 1 ? 's' : ''}` : ''}</div>
+      {subjects.length > 0 && (
+        <section className="home-section">
+          <div className="side-head"><h2>Subjects</h2><span className="muted-sm">from your quiz results, fades if you stop practising</span></div>
+          <div className="subj-list">
+            {subjects.slice(0, 8).map(s => (
+              <Link key={s.subject} className="subj" viewTransition to={s.lastResource ? `/r/${s.lastResource.id}?mode=quiz` : `/discover?subject=${encodeURIComponent(s.subject)}`}>
+                <span className="subj-name">{s.subject}</span>
+                <span className="subj-track"><i style={{ width: `${Math.round(s.strength * 100)}%` }} className={s.strength >= .75 ? 'good' : s.strength >= .45 ? 'mid' : 'low'} /></span>
+                <span className="subj-pct">{Math.round(s.strength * 100)}%</span>
               </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="home-section">
+        <div className="side-head"><h2>Badges</h2><span className="muted-sm">{earned} of {badges.length} earned</span></div>
+        <div className="badges">
+          {badges.map(b => {
+            const Icon = BADGE_ICON[b.id] ?? Award
+            return (
+              <div key={b.id} className={`badge-tile ${b.unlocked ? 'won' : ''}`} title={b.desc}>
+                <span className="bt-icon">{b.unlocked ? <Icon /> : <Lock />}</span>
+                <b>{b.title}</b>
+                <small>{b.unlocked ? b.desc : `${b.current} of ${b.goal}`}</small>
+              </div>
             )
           })}
         </div>
-      </>}
-    </>
+      </section>
+
+      <section className="home-section">
+        <div className="side-head"><h2>Last 18 weeks</h2><Link to="/library" viewTransition className="muted-sm"><Library size={14} /> {act.weekMinutes} min this week</Link></div>
+        <div className="heat" aria-label="Study activity over the last 18 weeks">
+          {act.cells.map((c, i) => <i key={i} data-l={c.level} title={c.date.toDateString()} />)}
+        </div>
+      </section>
+    </div>
   )
 }

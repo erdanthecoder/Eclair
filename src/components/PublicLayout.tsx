@@ -39,7 +39,7 @@ export function PublicLayout() {
             <div><b>Legal</b><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></div>
           </div>
         </div>
-        <div className="faint" style={{ textAlign: 'center', padding: '18px 0 6px' }}>© {new Date().getFullYear()} Scientio · Made with care for students everywhere</div>
+        <div className="faint" style={{ textAlign: 'center', padding: '18px 0 6px' }}>© {new Date().getFullYear()} Scientio. Made with care for students everywhere</div>
       </footer>
     </div>
   )

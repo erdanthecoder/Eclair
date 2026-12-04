@@ -57,7 +57,7 @@ function ReviewQueue() {
                 <span className={`chip ${late ? 'danger' : 'warn'}`}><Clock /> Due {due?.toLocaleDateString()}</span>
               </div>
             </div>
-            <div className="row faint" style={{ gap: 6 }}>{r.author && <><Avatar url={r.author.avatar_url} name={r.author.display_name} size={20} />{r.author.display_name}<NameBadges p={r.author} size={13} /></>} · {r.subject} · {r.files.length} files</div>
+            <div className="row faint" style={{ gap: 6 }}>{r.author && <><Avatar url={r.author.avatar_url} name={r.author.display_name} size={20} />{r.author.display_name}<NameBadges p={r.author} size={13} /></>}<span>{r.subject}, {r.files.length} files</span></div>
             {r.summary && <div className="muted">{r.summary}</div>}
             <div className="row wrap">
               <input className="input" style={{ flex: 1, minWidth: 200 }} placeholder="Note to the author (shown if rejected)" value={notes[r.id] ?? ''} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} />
@@ -147,7 +147,7 @@ function Inbox() {
   return <div className="stack">{items.map(t => (
     <div key={t.id} className="card stack" style={{ gap: 8 }}>
       <div className="row between wrap"><b>{t.subject}</b><span className={`chip ${t.status === 'open' ? 'warn' : 'success'}`}>{t.status}</span></div>
-      <div className="faint">{t.who.display_name} · {new Date(t.created_at).toLocaleString()}</div>
+      <div className="faint">{t.who.display_name}, {new Date(t.created_at).toLocaleString()}</div>
       <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{t.message}</p>
       <textarea className="input" rows={2} placeholder="Reply…" value={drafts[t.id] ?? t.reply} onChange={e => setDrafts({ ...drafts, [t.id]: e.target.value })} />
       <div className="row"><button className="btn primary sm" onClick={() => reply(t.id, 'answered')}>Send reply</button><button className="btn sm" onClick={() => reply(t.id, 'closed')}>Close</button></div>

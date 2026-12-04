@@ -14,7 +14,7 @@ export function StatusChip({ r }: { r: Resource }) {
   if (r.status === 'approved') return <span className="chip success">Published</span>
   if (r.status === 'rejected') return <span className="chip danger">Needs changes</span>
   const due = r.review_due_at ? new Date(r.review_due_at) : null
-  return <span className="chip warn"><Clock /> In review{due ? ` · by ${due.toLocaleDateString()}` : ''}</span>
+  return <span className="chip warn"><Clock /> In review{due ? `, by ${due.toLocaleDateString()}` : ''}</span>
 }
 
 export function ResourceCard({ r, showStatus }: { r: Resource; showStatus?: boolean }) {
@@ -28,7 +28,7 @@ export function ResourceCard({ r, showStatus }: { r: Resource; showStatus?: bool
       </div>
       <div>
         <h3>{r.title}</h3>
-        <div className="faint">{curriculumOf(r.curriculum) ? `${curriculumOf(r.curriculum)!.flag} ` : ''}{KIND_LABEL[r.kind]}{r.level ? ` · ${r.level}` : ''}</div>
+        <div className="faint">{curriculumOf(r.curriculum) ? `${curriculumOf(r.curriculum)!.flag} ` : ''}{KIND_LABEL[r.kind]}{r.level ? `, ${r.level}` : ''}</div>
       </div>
       {r.summary && <div className="sum">{r.summary}</div>}
       <div className="foot">

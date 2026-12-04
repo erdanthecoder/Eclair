@@ -48,7 +48,7 @@ r"""## Chapter recap
 - **The beast:** fear, and the evil inside the boys themselves
 
 ## Themes
-Civilisation vs savagery · fear · power · loss of innocence · the darkness inside people.
+Civilisation vs savagery, fear, power, loss of innocence, the darkness inside people.
 
 ## Context
 - **Golding** served in the Royal Navy in **WW2** and saw what humans can do to each other.
@@ -95,7 +95,7 @@ You get an extract (about a page) and a question like *"How does Golding present
 - **L**ink to the question and to context
 
 ## Writer's methods to mention
-Word choice · imagery · symbols · dialogue · short sentences · how the structure changes across chapters.
+Word choice, imagery, symbols, dialogue, short sentences, how the structure changes across chapters.
 
 ## Example (Jack, chapter 4)
 *Golding presents Jack as losing his civilised identity. When he paints his face, "the mask was a thing on its own". The word "mask" suggests he is hiding his real self, so he is free to act savagely without shame. Readers feel uneasy as the choirboy disappears. This links to Golding's view, shaped by WW2, that anyone can become cruel when rules disappear.*""",
@@ -126,7 +126,7 @@ It **explores both sides** of an issue fairly, weighs the strengths and weakness
 4. **Conclusion:** weigh both sides and give your considered view
 
 ## Punctuation for effect
-`?` rhetorical question · `–` dash for a dramatic pause · `( )` brackets for an aside · `:` colon to introduce · `;` semicolon to link two related ideas
+`?` rhetorical question, `–` dash for a dramatic pause, `( )` brackets for an aside, `:` colon to introduce, `;` semicolon to link two related ideas
 
 ## Six sentence patterns
 (Check the wording against your own revision guide.)
@@ -138,10 +138,10 @@ It **explores both sides** of an issue fairly, weighs the strengths and weakness
 - **Without…, without…:** *Without rules, without leaders, a society quickly falls apart.*
 
 ## DAFOREST
-**D**irect address · **A**lliteration · **F**act · **O**pinion · **R**hetorical question · **E**motive language and exaggeration · **S**tatistic · **T**riplet (rule of three)
+**D**irect address, **A**lliteration, **F**act, **O**pinion, **R**hetorical question, **E**motive language and exaggeration, **S**tatistic, **T**riplet (rule of three)
 
 ## Phrase bank
-*It is often claimed that…* · *However, this is only half the story…* · *The truth, perhaps, lies somewhere in between…* · *Weighing up both sides, I believe…*
+*It is often claimed that…*, *However, this is only half the story…*, *The truth, perhaps, lies somewhere in between…*, *Weighing up both sides, I believe…*
 
 > **Marks for writing:** varied sentences, a range of punctuation, ambitious vocabulary, matching the task, accurate spelling and grammar, and varied paragraphs.""",
 [
@@ -162,7 +162,7 @@ It **explores both sides** of an issue fairly, weighs the strengths and weakness
 R.append(("Mathematics", "Unit 1: Powers and standard form", "Mathematics", "formulas", "Powers, significant figures and standard form",
 "Powers of 10 and prefixes, rounding to significant figures, estimating, the index laws and standard form.",
 r"""## Powers of 10 and prefixes
-**kilo** = 1000 (1 km = 1000 m) · **centi** = 1/100 · **milli** = 1/1000 (1 mm = 0.001 m)
+**kilo** = 1000 (1 km = 1000 m), **centi** = 1/100, **milli** = 1/1000 (1 mm = 0.001 m)
 
 $$10^3 = 1000 \qquad 10^{-2} = \frac{1}{100} = 0.01$$
 
@@ -217,7 +217,7 @@ r"""## Area of 2D shapes
 - **Surface area** = add up the area of **every face**
 
 ## Circles
-**Words:** radius (centre to edge) · diameter (= 2 × radius) · circumference (perimeter) · chord · tangent · arc · sector · segment
+**Words:** radius (centre to edge), diameter (= 2 × radius), circumference (perimeter), chord, tangent, arc, sector, segment
 
 $$A = \pi r^2 \qquad C = \pi d = 2\pi r$$
 Radius 5 cm: $A = \pi \times 25 \approx 78.5$ cm², $C = 10\pi \approx 31.4$ cm.
@@ -230,7 +230,7 @@ In a right-angled triangle, $a^2 + b^2 = c^2$ where c is the **hypotenuse** (lon
 - Finding c: square, **add**, square root.
 - Finding a shorter side: square, **subtract**, square root.
 
-> **Units:** length cm · area cm² · volume cm³.""",
+> **Units:** length cm, area cm², volume cm³.""",
 [
  ("What is the area of a triangle with base 10 cm and height 6 cm?", ["60 cm²", "30 cm²", "16 cm²", "36 cm²"], 1, "$\\frac{1}{2} \\times 10 \\times 6 = 30$"),
  ("A trapezium has parallel sides 4 cm and 8 cm and height 5 cm. What is its area?", ["30 cm²", "60 cm²", "17 cm²", "160 cm²"], 0, "$\\frac{1}{2}(4 + 8) \\times 5 = 30$"),
@@ -292,7 +292,7 @@ $$3x + 4 < 19 \Rightarrow 3x < 15 \Rightarrow x < 5$$
 R.append(("Science", "8D: Unicellular organisms", "Biology", "guide", "8D Unicellular organisms: microbes, disease and ecosystems",
 "Classification and the five kingdoms, bacteria, protoctists, yeast and fermentation, vaccines and antibiotics, food chains and the carbon cycle.",
 r"""## The five kingdoms
-**Animals · Plants · Fungi · Protoctists · Prokaryotes (bacteria)**
+**Animals, Plants, Fungi, Protoctists, Prokaryotes (bacteria)**
 **Viruses** are not in a kingdom, because they are not made of cells and can only reproduce inside other cells.
 
 ## Bacteria (prokaryotes)
@@ -355,7 +355,7 @@ r"""## Metals vs non-metals
   magnesium + hydrochloric acid → magnesium chloride + hydrogen
 
 ## Reactivity series (most to least reactive)
-**Potassium · Sodium · Calcium · Magnesium · Aluminium · Zinc · Iron · Copper · Silver · Gold**
+**Potassium, Sodium, Calcium, Magnesium, Aluminium, Zinc, Iron, Copper, Silver, Gold**
 More reactive metals react faster and more violently. Order metals using your observations: bubbles, heat and speed.
 
 ## Gas tests
@@ -376,7 +376,7 @@ They are **harder** because different-sized atoms disrupt the layers, so the lay
 **Gold:** 24 carat = pure gold; 18 carat = 75% gold.
 
 ## Practical skills
-Independent, dependent and control variables · **anomalies** (results that don't fit) · **mean** (ignore anomalies) · **repeatable** (same person gets similar results) vs **reproducible** (someone else gets similar results).""",
+Independent, dependent and control variables, **anomalies** (results that don't fit), **mean** (ignore anomalies), **repeatable** (same person gets similar results) vs **reproducible** (someone else gets similar results).""",
 [
  ("Which gas gives a 'squeaky pop' with a lighted splint?", ["Oxygen", "Hydrogen", "Carbon dioxide", "Nitrogen"], 1, "Hydrogen burns quickly with a pop."),
  ("What are the products when a metal reacts with an acid?", ["Salt and water", "Salt and hydrogen", "Metal oxide", "Hydroxide and oxygen"], 1, "metal + acid → salt + hydrogen"),
@@ -450,23 +450,23 @@ r"""## What I do online
 | chateo con mis amigos | I chat with my friends |
 
 ## How often
-todos los días (every day) · a veces (sometimes) · normalmente (normally) · una vez a la semana (once a week) · dos veces a la semana (twice a week) · nunca (never)
+todos los días (every day), a veces (sometimes), normalmente (normally), una vez a la semana (once a week), dos veces a la semana (twice a week), nunca (never)
 
 ## Opinions and reasons
-me gusta (I like) · me encanta (I love) · no me gusta nada (I don't like at all) · odio (I hate) · prefiero (I prefer)
+me gusta (I like), me encanta (I love), no me gusta nada (I don't like at all), odio (I hate), prefiero (I prefer)
 **…porque es** divertido (fun) / aburrido (boring) / relajante (relaxing) / estresante (stressful)
 
 ## Free time and weekends
-salgo con mis amigos (I go out with my friends) · voy al cine (I go to the cinema) · voy al parque (I go to the park) · leo (I read) · hago deporte (I do sport)
+salgo con mis amigos (I go out with my friends), voy al cine (I go to the cinema), voy al parque (I go to the park), leo (I read), hago deporte (I do sport)
 
 ## Making plans
-¿Quieres ir a…? (Do you want to go to…?) · Sí, vale (Yes, OK) · Lo siento, no puedo (Sorry, I can't) · Tengo que hacer mis deberes (I have to do my homework) · ¿Dónde quedamos? (Where shall we meet?) · ¿A qué hora quedamos? (What time shall we meet?)
+¿Quieres ir a…? (Do you want to go to…?), Sí, vale (Yes, OK), Lo siento, no puedo (Sorry, I can't), Tengo que hacer mis deberes (I have to do my homework), ¿Dónde quedamos? (Where shall we meet?), ¿A qué hora quedamos? (What time shall we meet?)
 
 ## The past: last weekend
-fui (I went) · jugué (I played) · vi (I watched/saw) · comí (I ate) · compré (I bought) · fue genial (it was great) · fue un desastre (it was a disaster)
+fui (I went), jugué (I played), vi (I watched/saw), comí (I ate), compré (I bought), fue genial (it was great), fue un desastre (it was a disaster)
 
 ## The future: voy a + infinitive
-voy a jugar (I'm going to play) · voy a ir (I'm going to go)
+voy a jugar (I'm going to play), voy a ir (I'm going to go)
 
 > **Top-mark tip:** use **past, present and future** in one answer, plus opinions with reasons.
 > *El fin de semana pasado **fui** al cine. **Normalmente juego** a los videojuegos porque es divertido. Mañana **voy a** ver vídeos.*""",

@@ -120,7 +120,7 @@ export function Flashcards({ cards, progress = {}, subject, resourceId }: { card
         <div className="fc-summary">
           {LABELS.map(([g, label]) => <div key={g} className={`fs fs-${g}`}><b>{tally[g]}</b><span>{label}</span></div>)}
         </div>
-        <p className="muted" style={{ margin: 0 }}>{reviewed} reviews · each card will come back right before you'd forget it.</p>
+        <p className="muted" style={{ margin: 0 }}>{reviewed} reviews done. Each card comes back right before you'd forget it.</p>
         <div className="row wrap" style={{ justifyContent: 'center' }}>
           {trickyCards.length > 0 && <button className="btn primary" onClick={() => restart(shuffle(trickyCards))}><Target /> Practise the {trickyCards.length} tricky one{trickyCards.length > 1 ? 's' : ''}</button>}
           <button className={`btn ${trickyCards.length ? '' : 'primary'}`} onClick={() => restart(cards)}><RotateCcw /> Study all again</button>
@@ -134,7 +134,7 @@ export function Flashcards({ cards, progress = {}, subject, resourceId }: { card
   return (
     <div className="stack fc">
       <div className="row between wrap">
-        <span className="faint">{queue.length} left · {reviewed} reviewed</span>
+        <span className="faint">{queue.length} left, {reviewed} reviewed</span>
         <div className="row" style={{ gap: 6 }}>
           <button className="btn ghost sm" onClick={() => { setQueue(q => [q[0], ...shuffle(q.slice(1))]); haptic.tap() }} title="Shuffle the remaining cards"><Shuffle /> Shuffle</button>
           <button className={`btn ghost sm ${reverse ? 'on-toggle' : ''}`} onClick={() => { setReverse(r => !r); setFlipped(false) }} title="Show the answer side first"><Repeat2 /> {reverse ? 'Answer first' : 'Term first'}</button>
@@ -157,13 +157,13 @@ export function Flashcards({ cards, progress = {}, subject, resourceId }: { card
         </div>
       </div>
 
-      {hint && <div className="faint swipe-hint"><Hand size={15} /> Tap to flip. Then swipe: <b>→ Good</b> · <b>← Again</b> · <b>↑ Easy</b> · <b>↓ Hard</b></div>}
+      {hint && <div className="faint swipe-hint"><Hand size={15} /> Tap to flip. Then swipe: <b>right</b> for Good, <b>left</b> for Again, <b>up</b> for Easy, <b>down</b> for Hard</div>}
 
       {flipped ? (
         <div className="grade-row">
           {LABELS.map(([g, label, cls], k) => (
             <button key={g} className={`btn ${cls}`} onClick={() => grade(g)}>
-              {label}<small>{human(schedule(prog.current[c.id] ?? null, g).interval_days)} · {k + 1}</small>
+              {label}<small>{human(schedule(prog.current[c.id] ?? null, g).interval_days)}</small>
             </button>
           ))}
         </div>

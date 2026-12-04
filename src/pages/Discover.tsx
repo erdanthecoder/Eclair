@@ -105,7 +105,7 @@ export default function Discover() {
               <div className="rcard-cover"><SubjectCover subject={b.subject} image={b.cover_url} height={100} /></div>
               <div className="kind" style={{ background: 'color-mix(in srgb, var(--teal) 14%, transparent)', color: 'var(--teal)' }}><BookOpen /></div>
               <h3>{b.title}</h3>
-              <div className="faint">{b.subject}{b.book_author ? ` · ${b.book_author}` : ''}</div>
+              <div className="faint">{b.subject}{b.book_author ? `, ${b.book_author}` : ''}</div>
               {b.description && <div className="sum">{b.description}</div>}
             </Link>
           ))}

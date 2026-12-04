@@ -41,7 +41,7 @@ export function ModePicker() {
           <ModeSwatches value={mode} onPick={m => { setM(m); setMode(m) }} />
           <div className="eyebrow">Study mode</div>
           <button className="btn block" onClick={() => { if (focus.on) focus.stop(); else focus.start(25); setOpen(false) }}>
-            <Timer /> {focus.on ? 'Stop Focus mode' : 'Start Focus mode · 25 min'}
+            <Timer /> {focus.on ? 'Stop Focus mode' : 'Focus for 25 min'}
           </button>
           <div className="faint">Focus mode hides everything except what you're studying, then gives you a 5-minute break.</div>
         </div>

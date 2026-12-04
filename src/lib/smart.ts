@@ -116,7 +116,7 @@ export function buildPlan(opts: { due: number; fresh: number; mistakes: { missed
   const top = mastery.filter(m => m.strength < .85).slice(0, 2)
   for (const m of top) {
     const why = m.examInDays !== null
-      ? `Exam in ${m.examInDays} day${m.examInDays === 1 ? '' : 's'} · memory ${Math.round(m.strength * 100)}%`
+      ? `Exam in ${m.examInDays} day${m.examInDays === 1 ? '' : 's'}, memory at ${Math.round(m.strength * 100)}%`
       : m.lastDays !== null && m.retention < .6 ? `Fading: last practised ${Math.round(m.lastDays)} days ago` : `Memory ${Math.round(m.strength * 100)}%`
     items.push({
       id: `p-${m.subject}`, kind: 'practice', title: `Practise ${m.subject}`, sub: why, minutes: 10,

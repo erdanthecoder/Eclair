@@ -222,7 +222,7 @@ export default function Editor() {
 
       <div className="card stack">
         <h2 style={{ margin: 0 }}>Presentations, documents & books</h2>
-        <p className="faint" style={{ margin: 0 }}>PDF, PowerPoint, Word, EPUB, images · up to 50 MB each. Files are private until your resource is approved.</p>
+        <p className="faint" style={{ margin: 0 }}>PDF, PowerPoint, Word, EPUB and images, up to 50 MB each. Files are private until your resource is approved.</p>
         {files.map((f, i) => (
           <div key={f.path} className="file-row"><FileText /><span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}</span>
             <button className="btn ghost sm" onClick={() => setFiles(x => x.filter((_, k) => k !== i))} aria-label="Remove"><Trash2 /></button></div>

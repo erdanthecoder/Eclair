@@ -16,7 +16,7 @@ function confetti() {
   c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio
   document.body.appendChild(c)
   const ctx = c.getContext('2d')!; ctx.scale(devicePixelRatio, devicePixelRatio)
-  const colors = ['#5b3df5', '#ffb547', '#ff6b4a', '#0f9d8a', '#ffd36e', '#a493ff']
+  const colors = ['#22336b', '#d9a53a', '#ff6b4a', '#0f9d8a', '#ffd36e', '#5a74c4']
   const parts = Array.from({ length: 140 }, () => ({
     x: innerWidth / 2, y: innerHeight * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
     r: Math.random() * 6 + 4, c: colors[Math.floor(Math.random() * colors.length)], a: Math.random() * 6, va: (Math.random() - .5) * .3,
@@ -97,7 +97,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                 <button key={c.id} className={`onb-sys ${curriculum === c.id ? 'on' : ''}`} onClick={() => setCurriculum(c.id)}>
                   <span className="onb-flag">{c.flag}</span>
                   <b>{c.label}</b>
-                  <span className="faint">{c.levels.slice(0, 3).join(' · ')}</span>
+                  <span className="faint">{c.levels.slice(0, 3).join(', ')}</span>
                   {curriculum === c.id && <span className="onb-tick"><Check size={14} /></span>}
                 </button>
               ))}
