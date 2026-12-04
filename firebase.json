@@ -14,17 +14,12 @@
     ],
     "headers": [
       {
-        "source": "/assets/**",
+        "source": "**",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**",
-        "headers": [
+            "value": "no-cache"
+          },
           {
             "key": "X-Content-Type-Options",
             "value": "nosniff"
@@ -40,6 +35,15 @@
           {
             "key": "Permissions-Policy",
             "value": "camera=(), microphone=(), geolocation=()"
+          }
+        ]
+      },
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
           }
         ]
       }
