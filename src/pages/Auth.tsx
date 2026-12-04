@@ -1,16 +1,15 @@
 import { BASE } from '../lib/base'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Eye, EyeOff, ArrowRight, Mail, Lock, User, Check } from 'lucide-react'
+import { Eye, EyeOff, ArrowRight, ArrowLeft, Check, X, Mail, ArrowUpFromLine } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
 import { firebaseReady, googleIdTokenViaFirebase } from '../lib/firebase'
-import { Brand } from '../components/Logo'
-import { StudyScene } from '../components/Art'
+import { Brand, Logo } from '../components/Logo'
 import { startOneTap } from '../lib/onetap'
 
-type Mode = 'signin' | 'signup' | 'reset'
+type Mode = 'signin' | 'signup' | 'reset' | 'link'
+type Last = { name?: string; email?: string; avatar?: string | null; method?: 'google' | 'email' }
 const APP_URL = window.location.origin + BASE
-const ROTATING = ['understanding.', 'remembering.', 'acing exams.', 'mastering it.']
 
 function GoogleG() {
   return (
@@ -31,65 +30,101 @@ function MicrosoftLogo() {
   )
 }
 
-function strength(pw: string) {
-  let s = 0
-  if (pw.length >= 10) s++
-  if (pw.length >= 14) s++
-  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++
-  if (/\d/.test(pw)) s++
-  if (/[^A-Za-z0-9]/.test(pw)) s++
-  return Math.min(4, s)
+// Common email typos, fixed with one tap.
+const DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'live.com', 'mail.ru', 'yandex.ru', 'protonmail.com']
+function lev(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return d[a.length][b.length]
+}
+function emailFix(email: string): string | null {
+  const m = email.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/)
+  if (!m) return null
+  const dom = m[2]
+  if (DOMAINS.includes(dom)) return null
+  const best = DOMAINS.map(d => [d, lev(dom, d)] as const).sort((a, b) => a[1] - b[1])[0]
+  return best[1] > 0 && best[1] <= 2 ? `${m[1]}@${best[0]}` : null
+}
+const validEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e.trim())
+
+/** Errors from the server, said the way a person would say them. */
+function human(e: unknown): { t: string; action?: 'signin' | 'resend' | 'reset' } {
+  const m = errMsg(e)
+  if (/invalid login credentials/i.test(m)) return { t: "That email and password don't match. Check for a typo, or reset your password.", action: 'reset' }
+  if (/already registered|already exists/i.test(m)) return { t: 'There is already an account with this email.', action: 'signin' }
+  if (/email not confirmed/i.test(m)) return { t: 'You still need to confirm your email. The link is in your inbox (check spam too).', action: 'resend' }
+  if (/rate limit|too many/i.test(m)) return { t: 'Too many tries in a short time. Wait a minute and try again.' }
+  if (/network|fetch/i.test(m)) return { t: "Can't reach Scientio. Check your internet connection." }
+  if (/unauthorized-domain/.test(m)) return { t: "Google sign-in isn't allowed on this web address yet. Use scientio.web.app." }
+  return { t: m }
 }
 
-function Field({ icon: Icon, label, type = 'text', value, onChange, autoComplete, minLength, right }: {
-  icon: typeof Mail; label: string; type?: string; value: string; onChange: (v: string) => void; autoComplete?: string; minLength?: number; right?: React.ReactNode
-}) {
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('') || '?'
+}
+
+/** A student card that fills itself in while you type. */
+function StudentCard({ name, email, mode, last }: { name: string; email: string; mode: Mode; last: Last | null }) {
+  const shownName = mode === 'signup' ? name : (last?.name && (!email || email === last.email) ? last.name : name)
+  const since = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+  const bars = useMemo(() => {
+    const src = (email || 'scientio') + shownName
+    return Array.from({ length: 34 }, (_, i) => 1 + ((src.charCodeAt(i % src.length) * (i + 7)) % 3))
+  }, [email, shownName])
   return (
-    <label className={`float-field ${value ? 'filled' : ''}`}>
-      <Icon className="ff-icon" />
-      <input type={type} value={value} required minLength={minLength} autoComplete={autoComplete} placeholder=" " onChange={e => onChange(e.target.value)} />
-      <span className="ff-label">{label}</span>
-      {right}
-    </label>
+    <div className={`idcard ${shownName ? 'has-name' : ''}`} aria-hidden>
+      <div className="idcard-top">
+        <Logo size={26} />
+        <span>Scientio</span>
+        <small>Student card</small>
+      </div>
+      <div className="idcard-body">
+        <div className="idcard-photo">
+          {mode !== 'signup' && last?.avatar && (!email || email === last.email) ? <img src={last.avatar} alt="" /> : <span>{shownName ? initials(shownName) : ''}</span>}
+        </div>
+        <dl>
+          <dt>Name</dt><dd className={shownName ? '' : 'blank'}>{shownName || 'Your name'}</dd>
+          <dt>Email</dt><dd className={email ? '' : 'blank'}>{email || 'you@example.com'}</dd>
+          <dt>{mode === 'signup' ? 'Member from' : 'Status'}</dt><dd>{mode === 'signup' ? since : shownName ? 'Welcome back' : 'Member'}</dd>
+        </dl>
+      </div>
+      <div className="idcard-foot">
+        <div className="idcard-sign"><span>{shownName}</span></div>
+        <div className="idcard-bars">{bars.map((w, i) => <i key={i} style={{ width: w }} />)}</div>
+      </div>
+    </div>
   )
 }
 
 export default function AuthPage() {
   const [sp] = useSearchParams()
+  const last = useMemo<Last | null>(() => { try { return JSON.parse(localStorage.getItem('scientio-last') || 'null') } catch { return null } }, [])
   const [mode, setMode] = useState<Mode>(sp.get('mode') === 'signup' ? 'signup' : 'signin')
-  const [email, setEmail] = useState('')
+  const [step, setStep] = useState(0)                      // sign-up: 0 name, 1 email, 2 password
+  const [email, setEmail] = useState(mode === 'signin' ? last?.email ?? '' : '')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [show, setShow] = useState(false)
+  const [caps, setCaps] = useState(false)
   const [busy, setBusy] = useState<'' | 'email' | 'google' | 'azure'>('')
-  const [msg, setMsg] = useState<{ t: string; err?: boolean } | null>(null)
+  const [msg, setMsg] = useState<{ t: string; err?: boolean; action?: 'signin' | 'resend' | 'reset' } | null>(null)
+  const [sent, setSent] = useState<null | 'confirm' | 'link' | 'reset'>(null)
   const [providers, setProviders] = useState<{ google: boolean; azure: boolean }>({ google: firebaseReady, azure: false })
-  const [word, setWord] = useState(0)
-  const artRef = useRef<HTMLElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  // Which social buttons to show: ask Supabase which providers are switched on.
   useEffect(() => {
     const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
     fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } }).then(r => r.json())
       .then(s => setProviders({ google: firebaseReady || !!s?.external?.google, azure: !!s?.external?.azure }))
       .catch(() => { /* keep defaults */ })
   }, [])
-
-  useEffect(() => { const t = setInterval(() => setWord(w => (w + 1) % ROTATING.length), 2600); return () => clearInterval(t) }, [])
   useEffect(() => { startOneTap() }, [])
+  useEffect(() => { inputRef.current?.focus() }, [mode, step])
 
-  // gentle parallax on the illustration side
-  useEffect(() => {
-    const el = artRef.current
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      el.style.setProperty('--mx', String((e.clientX - r.left) / r.width - .5))
-      el.style.setProperty('--my', String((e.clientY - r.top) / r.height - .5))
-    }
-    el.addEventListener('pointermove', onMove)
-    return () => el.removeEventListener('pointermove', onMove)
-  }, [])
+  function switchMode(m: Mode) { setMode(m); setStep(0); setMsg(null); setSent(null); setPassword('') }
+  const onKeyCaps = (e: KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState?.('CapsLock') ?? false)
 
   async function google() {
     setBusy('google'); setMsg(null)
@@ -104,120 +139,196 @@ export default function AuthPage() {
         return
       }
     } catch (e) {
-      const m = errMsg(e)
-      if (!/popup-closed|cancelled-popup/.test(m)) setMsg({ t: /unauthorized-domain/.test(m) ? 'This website address is not yet allowed in Firebase (Authentication → Settings → Authorized domains).' : m, err: true })
+      if (!/popup-closed|cancelled-popup/.test(errMsg(e))) setMsg({ ...human(e), err: true })
     }
     setBusy('')
   }
-
   async function microsoft() {
     setBusy('azure'); setMsg(null)
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'azure', options: { redirectTo: APP_URL, scopes: 'email openid profile' } })
-    if (error) { setMsg({ t: errMsg(error), err: true }); setBusy('') }
+    if (error) { setMsg({ ...human(error), err: true }); setBusy('') }
   }
 
+  const fix = emailFix(email)
+  const rules = [
+    { ok: password.length >= 10, t: 'At least 10 characters' },
+    { ok: /[\d\W_]/.test(password), t: 'A number or a symbol' },
+    { ok: !!password && !(name.trim().length > 2 && password.toLowerCase().includes(name.trim().split(/\s+/)[0].toLowerCase())) && !password.toLowerCase().includes(email.split('@')[0].toLowerCase() || '\u0000'), t: "Not your name or email" },
+  ]
+  const pwOk = rules.every(r => r.ok)
+
   async function submit(e: FormEvent) {
-    e.preventDefault(); setBusy('email'); setMsg(null)
+    e.preventDefault(); setMsg(null)
+    if (mode === 'signup' && step < 2) {
+      if (step === 0 && name.trim().length < 2) return setMsg({ t: 'Type your name (at least two letters).', err: true })
+      if (step === 1 && !validEmail(email)) return setMsg({ t: "That doesn't look like an email address yet.", err: true })
+      setStep(step + 1); return
+    }
+    if (!validEmail(email)) return setMsg({ t: "That doesn't look like an email address yet.", err: true })
+    if (mode === 'signup' && !pwOk) return setMsg({ t: 'Your password needs a little more. See the list above.', err: true })
+    setBusy('email')
     try {
       if (mode === 'signup') {
-        if (password.length < 10) throw new Error('Use at least 10 characters for your password.')
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: APP_URL } })
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: APP_URL } })
         if (error) throw error
-        if (!data.session) setMsg({ t: 'Almost there! Check your inbox and tap the confirmation link.' })
+        if (data.user && data.user.identities?.length === 0) throw new Error('already registered')
+        if (!data.session) setSent('confirm')
       } else if (mode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
+      } else if (mode === 'link') {
+        const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: APP_URL } })
+        if (error && !/signups not allowed|not found/i.test(error.message)) throw error
+        setSent('link')
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${APP_URL}settings?tab=security` })
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${APP_URL}settings?tab=security` })
         if (error) throw error
-        setMsg({ t: 'If that email has an account, a reset link is on its way.' })
+        setSent('reset')
       }
-    } catch (e) { setMsg({ t: errMsg(e), err: true }) }
+    } catch (err) { setMsg({ ...human(err), err: true }) }
     setBusy('')
   }
 
-  const st = strength(password)
+  async function resend() {
+    setBusy('email')
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: APP_URL } })
+    setBusy('')
+    setMsg(error ? { ...human(error), err: true } : { t: 'Sent again. It can take a minute to arrive.' })
+  }
+
   const social = providers.google || providers.azure
+  const heading = mode === 'signup'
+    ? ['First, what should we call you?', `Nice to meet you, ${name.trim().split(/\s+/)[0]}. Your email?`, 'Last step: pick a password.'][step]
+    : mode === 'signin' ? (last?.name ? `Welcome back, ${last.name.split(' ')[0]}.` : 'Welcome back.')
+    : mode === 'link' ? 'Get a sign-in link by email.' : 'Forgot your password?'
 
   return (
-    <div className="auth2">
-      <div className="aurora" aria-hidden><i /><i /><i /><i /></div>
-      <div className="sparks" aria-hidden>
-        {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ ['--x' as string]: `${(i * 53) % 100}%`, ['--s' as string]: `${2 + (i % 4)}px`, ['--t' as string]: `${9 + (i * 7) % 11}s`, ['--dl' as string]: `${-(i * 1.7) % 12}s` }} />)}
-      </div>
+    <div className="signin">
+      <header className="signin-top">
+        <Link to="/" className="brand" viewTransition><Brand size={34} /></Link>
+        {mode === 'signup'
+          ? <span>Have an account? <button className="linkish" onClick={() => switchMode('signin')}>Sign in</button></span>
+          : <span>New here? <button className="linkish" onClick={() => switchMode('signup')}>Create an account</button></span>}
+      </header>
 
-      <section className="auth2-art" ref={artRef}>
-        <div className="row between a-in" style={{ ['--d' as string]: '0ms' }}>
-          <Link to="/" className="brand" viewTransition><Brand light size={40} /></Link>
-          <Link to="/" className="auth-home" viewTransition>← Home</Link>
-        </div>
-        <h1 className="auth2-title">
-          <span className="a-word" style={{ ['--d' as string]: '80ms' }}>Stop</span>{' '}
-          <span className="a-word" style={{ ['--d' as string]: '160ms' }}>rereading.</span><br />
-          <em className="a-word" style={{ ['--d' as string]: '260ms' }}>Start</em>{' '}
-          <span className="rotator" style={{ ['--d' as string]: '340ms' }}>
-            {ROTATING.map((w, i) => <span key={w} className={`rot ${i === word ? 'on' : ''}`} aria-hidden={i !== word}>{w}</span>)}
-          </span>
-        </h1>
-        <p className="a-in" style={{ ['--d' as string]: '480ms' }}>A daily plan that knows what you're about to forget, what you're sure about but wrong, and when your exams are.</p>
-        <div className="auth2-scene a-in" style={{ ['--d' as string]: '600ms' }}><StudyScene /></div>
-        <div className="auth2-proof a-in" style={{ ['--d' as string]: '760ms' }}>
-          {['Teacher-verified resources', 'Misconception detector', 'Memory map', 'Exam & focus modes'].map(t => <span key={t}><Check size={14} /> {t}</span>)}
-        </div>
-      </section>
-
-      <section className="auth2-side">
-        <div className="auth2-card glow-border">
-          {mode !== 'reset' && (
-            <div className="seg" role="tablist">
-              <span className="seg-pill" style={{ transform: `translateX(${mode === 'signin' ? 0 : 100}%)` }} />
-              <button role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); setMsg(null) }}>Sign in</button>
-              <button role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'on' : ''} onClick={() => { setMode('signup'); setMsg(null) }}>Create account</button>
+      <main className="signin-main">
+        <section className="signin-form">
+          {sent ? (
+            <div className="sent">
+              <div className="sent-icon"><Mail /></div>
+              <h1>Check your inbox</h1>
+              <p>
+                {sent === 'confirm' && <>We sent a confirmation link to <b>{email}</b>. Tap it and you're in.</>}
+                {sent === 'link' && <>If <b>{email}</b> has an account, a sign-in link is on its way. Open it on this device.</>}
+                {sent === 'reset' && <>If <b>{email}</b> has an account, a link to set a new password is on its way.</>}
+              </p>
+              <p className="faint">Nothing after a minute? Look in spam or promotions.</p>
+              <div className="row wrap" style={{ gap: 8 }}>
+                {sent === 'confirm' && <button className="btn" onClick={resend} disabled={!!busy}>Send it again</button>}
+                <button className="btn ghost" onClick={() => switchMode('signin')}><ArrowLeft /> Back to sign in</button>
+              </div>
+              {msg && <div className={`auth-note ${msg.err ? 'err' : ''}`} role="status">{msg.t}</div>}
             </div>
+          ) : (
+            <>
+              {mode === 'signup' && (
+                <div className="steps-mini" aria-label={`Step ${step + 1} of 3`}>
+                  {[0, 1, 2].map(i => <i key={i} className={i < step ? 'done' : i === step ? 'on' : ''} />)}
+                  <span>Step {step + 1} of 3</span>
+                </div>
+              )}
+              <h1 key={mode + step} className="signin-h">{heading}</h1>
+              {mode === 'signin' && <p className="signin-sub">Your tasks and progress are where you left them.</p>}
+              {mode === 'signup' && step === 0 && <p className="signin-sub">Free for students and teachers. Takes about 30 seconds.</p>}
+              {(mode === 'reset' || mode === 'link') && <p className="signin-sub">{mode === 'reset' ? "Type your email and we'll send you a link to choose a new one." : 'No password needed. Tap the link in the email and you are signed in.'}</p>}
+
+              {(mode === 'signin' || (mode === 'signup' && step === 0)) && social && (
+                <>
+                  <div className="social">
+                    {providers.google && (
+                      <button className="btn lg social-btn" onClick={google} disabled={!!busy}>
+                        {busy === 'google' ? <span className="spinner sm" /> : <GoogleG />} Continue with Google
+                        {mode === 'signin' && last?.method === 'google' && <span className="last-used">Last used</span>}
+                      </button>
+                    )}
+                    {providers.azure && <button className="btn lg social-btn" onClick={microsoft} disabled={!!busy}>{busy === 'azure' ? <span className="spinner sm" /> : <MicrosoftLogo />} Continue with Microsoft</button>}
+                  </div>
+                  <div className="divider">{mode === 'signup' ? 'or sign up with email' : 'or with email'}</div>
+                </>
+              )}
+
+              <form className="signin-fields" onSubmit={submit} noValidate>
+                {mode === 'signup' && step === 0 && (
+                  <label className="fld">
+                    <span>Full name</span>
+                    <input ref={inputRef} value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={80} placeholder="Alex Morgan" />
+                  </label>
+                )}
+
+                {((mode === 'signup' && step === 1) || mode !== 'signup') && (
+                  <label className="fld">
+                    <span>Email</span>
+                    <input ref={mode === 'signup' || !email ? inputRef : undefined} type="email" value={email} onChange={e => setEmail(e.target.value.replace(/\s/g, ''))} autoComplete="email" inputMode="email" placeholder="you@school.org" />
+                    {fix && <button type="button" className="fix" onClick={() => setEmail(fix)}>Did you mean <b>{fix}</b>?</button>}
+                  </label>
+                )}
+
+                {(mode === 'signin' || (mode === 'signup' && step === 2)) && (
+                  <label className="fld">
+                    <span className="row between">
+                      Password
+                      {mode === 'signin' && <button type="button" className="linkish small" onClick={() => switchMode('reset')}>Forgot it?</button>}
+                    </span>
+                    <span className="pw-wrap">
+                      <input ref={mode === 'signup' || email ? inputRef : undefined} type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} onKeyUp={onKeyCaps} onKeyDown={onKeyCaps}
+                        autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder={mode === 'signup' ? '10 characters or more' : ''} />
+                      <button type="button" className="eye" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff /> : <Eye />}</button>
+                    </span>
+                    {caps && <span className="caps"><ArrowUpFromLine size={14} /> Caps Lock is on</span>}
+                  </label>
+                )}
+
+                {mode === 'signup' && step === 2 && (
+                  <ul className="rules">
+                    {rules.map(r => <li key={r.t} className={r.ok ? 'ok' : ''}>{r.ok ? <Check /> : <X />} {r.t}</li>)}
+                  </ul>
+                )}
+
+                {msg && (
+                  <div className={`auth-note ${msg.err ? 'err' : ''}`} role="alert">
+                    {msg.t}
+                    {msg.action === 'signin' && <> <button type="button" className="linkish" onClick={() => switchMode('signin')}>Sign in instead</button></>}
+                    {msg.action === 'resend' && <> <button type="button" className="linkish" onClick={resend}>Send the link again</button></>}
+                    {msg.action === 'reset' && <> <button type="button" className="linkish" onClick={() => switchMode('reset')}>Reset password</button></>}
+                  </div>
+                )}
+
+                <div className="signin-actions">
+                  {mode === 'signup' && step > 0 && <button type="button" className="btn lg" onClick={() => { setStep(step - 1); setMsg(null) }} aria-label="Back"><ArrowLeft /></button>}
+                  <button className="btn primary lg block" disabled={!!busy}>
+                    {busy === 'email' ? <span className="spinner sm light" /> : <>{
+                      mode === 'signup' ? (step < 2 ? 'Continue' : 'Create my account')
+                        : mode === 'signin' ? 'Sign in' : mode === 'link' ? 'Email me a link' : 'Send reset link'
+                    } <ArrowRight /></>}
+                  </button>
+                </div>
+              </form>
+
+              <div className="signin-alt">
+                {mode === 'signin' && <button className="linkish" onClick={() => switchMode('link')}>Sign in with an email link instead</button>}
+                {(mode === 'reset' || mode === 'link') && <button className="linkish" onClick={() => switchMode('signin')}><ArrowLeft size={14} /> Back to sign in</button>}
+              </div>
+            </>
           )}
+        </section>
 
-          <div key={mode} className="auth2-body">
-            <h2 className="auth2-h">{mode === 'signup' ? <>Join <em>Scientio</em></> : mode === 'signin' ? <>Welcome <em>back</em></> : <>Reset <em>password</em></>}</h2>
-            <p className="muted" style={{ marginTop: -4 }}>{mode === 'signup' ? 'Free for every student and teacher.' : mode === 'signin' ? 'Pick up right where you left off.' : "We'll email you a secure link."}</p>
+        <section className="signin-desk">
+          <StudentCard name={name} email={email} mode={mode} last={last} />
+          <p className="desk-note">{mode === 'signup' ? 'Your card fills in as you type.' : 'One account works on your phone, laptop and school computer.'}</p>
+        </section>
+      </main>
 
-            {mode !== 'reset' && social && (
-              <>
-                <div className="social">
-                  {providers.google && <button className="btn lg social-btn" onClick={google} disabled={!!busy}>{busy === 'google' ? <span className="spinner sm" /> : <GoogleG />} Continue with Google</button>}
-                  {providers.azure && <button className="btn lg social-btn" onClick={microsoft} disabled={!!busy}>{busy === 'azure' ? <span className="spinner sm" /> : <MicrosoftLogo />} Continue with Microsoft</button>}
-                </div>
-                <div className="divider">or with email</div>
-              </>
-            )}
-
-            <form className="stack" style={{ gap: 12 }} onSubmit={submit}>
-              {mode === 'signup' && <Field icon={User} label="Full name" value={name} onChange={setName} autoComplete="name" />}
-              <Field icon={Mail} label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-              {mode !== 'reset' && (
-                <Field icon={Lock} label="Password" type={show ? 'text' : 'password'} value={password} onChange={setPassword}
-                  minLength={mode === 'signup' ? 10 : 6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  right={<button type="button" className="ff-eye" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? <EyeOff /> : <Eye />}</button>} />
-              )}
-              {mode === 'signup' && password && (
-                <div className="pw-meter" aria-label="Password strength">
-                  {[0, 1, 2, 3].map(i => <i key={i} className={i < st ? `on s${st}` : ''} />)}
-                  <span>{['Too short', 'Weak', 'Okay', 'Strong', 'Excellent'][st]}</span>
-                </div>
-              )}
-              {msg && <div className={`auth-msg ${msg.err ? 'err' : 'ok'}`} role="alert">{msg.t}</div>}
-              <button className="btn primary lg block shine" disabled={!!busy}>
-                {busy === 'email' ? <span className="spinner sm light" /> : <>{mode === 'signup' ? 'Create account' : mode === 'signin' ? 'Sign in' : 'Send reset link'} <ArrowRight /></>}
-              </button>
-            </form>
-
-            <div className="row wrap between" style={{ marginTop: 14, fontSize: '.9rem', rowGap: 6 }}>
-              {mode === 'signin' && <a href="#" onClick={e => { e.preventDefault(); setMode('reset'); setMsg(null) }}>Forgot password?</a>}
-              {mode === 'reset' && <a href="#" onClick={e => { e.preventDefault(); setMode('signin'); setMsg(null) }}>← Back to sign in</a>}
-              <span className="faint">By continuing you agree to our <Link to="/terms">Terms</Link> & <Link to="/privacy">Privacy</Link></span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <footer className="signin-foot">By continuing you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</footer>
     </div>
   )
 }

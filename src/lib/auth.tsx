@@ -30,7 +30,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async () => {
     const { data, error } = await supabase.rpc('edu_ensure_profile')
     if (error) { setError(error.message); setProfile(null) }
-    else { setError(null); setProfile(data as Profile) }
+    else {
+      setError(null); setProfile(data as Profile)
+      // remembered on this device so the sign-in page can greet you by name next time
+      try {
+        const p = data as Profile
+        const { data: u } = await supabase.auth.getUser()
+        const method = u.user?.app_metadata?.provider === 'google' || u.user?.identities?.some(i => i.provider === 'google') ? 'google' : 'email'
+        localStorage.setItem('scientio-last', JSON.stringify({ name: p.display_name, email: u.user?.email ?? '', avatar: p.avatar_url, method }))
+      } catch { /* private mode */ }
+    }
   }, [])
 
   useEffect(() => {
