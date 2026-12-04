@@ -161,7 +161,7 @@ export function Flashcards({ cards, progress = {}, subject, resourceId }: { card
 
       {flipped ? (
         <div className="grade-row">
-          {LABELS.map(([g, label, cls], k) => (
+          {LABELS.map(([g, label, cls]) => (
             <button key={g} className={`btn ${cls}`} onClick={() => grade(g)}>
               {label}<small>{human(schedule(prog.current[c.id] ?? null, g).interval_days)}</small>
             </button>
