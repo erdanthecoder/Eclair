@@ -26,6 +26,7 @@ const NotePage = lazy(() => import('./pages/NotePage'))
 const Privacy = lazy(() => import('./pages/Legal').then(m => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then(m => ({ default: m.Terms })))
 const GoPlus = lazy(() => import('./pages/GoPlus'))
+const OrgPage = lazy(() => import('./pages/Org'))
 
 const Loading = () => <div className="center-screen"><div className="spinner" /></div>
 
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="notes/:id" element={<NotePage />} />
           <Route path="support" element={<Support />} />
           <Route path="goplus" element={<GoPlus />} />
+          <Route path="org" element={<OrgPage />} />
           <Route path="about" element={<About />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="terms" element={<Terms />} />

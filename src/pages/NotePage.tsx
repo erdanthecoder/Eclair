@@ -7,6 +7,8 @@ import { saveNote, createRevision, addCardsTo, addQuestionsTo, type Note } from 
 import { useAutosave } from '../lib/useAutosave'
 import { NoteEditor } from '../components/NoteEditor'
 import { NotesMagic } from '../components/NotesMagic'
+import { QuickzyButton } from '../components/QuickzyButton'
+import { pairsFromNotes } from '../lib/quickzy'
 import { useToast } from '../components/Toast'
 
 export default function NotePage() {
@@ -53,6 +55,7 @@ export default function NotePage() {
       <div className="row between wrap" style={{ gap: 10 }}>
         <Link to="/library?tab=notes" className="btn ghost sm" viewTransition><ArrowLeft /> All notes</Link>
         <div className="row" style={{ gap: 6 }}>
+          <QuickzyButton small title={title || 'My notes'} subject={note.resource?.subject} id={note.id} cards={pairsFromNotes(body)} />
           <button className="btn sm" disabled={!body.trim()} onClick={() => setMagic('cards')}><Wand2 /> Flashcards and quiz</button>
           <button className="btn ghost sm" onClick={togglePin} title={note.pinned ? 'Unpin' : 'Pin to top'}>{note.pinned ? <PinOff /> : <Pin />}</button>
           <button className="btn ghost sm danger" onClick={remove} title="Delete note"><Trash2 /></button>

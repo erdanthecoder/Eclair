@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { QuickzyButton } from '../components/QuickzyButton'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Bookmark, BookmarkCheck, Pencil, Trash2, Download, FileText, Star, BookOpen, Layers, PenLine, Paperclip, NotebookPen, Check, ArrowRight, Highlighter } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
@@ -263,6 +264,8 @@ export default function ResourceView() {
         <button role="tab" aria-selected={mode === 'quiz'} className={mode === 'quiz' ? 'on' : ''} onClick={() => setMode('quiz')}><PenLine /> Practise <span className="tab-n">{qs.length}</span></button>
         <button role="tab" aria-selected={mode === 'cards'} className={mode === 'cards' ? 'on' : ''} onClick={() => setMode('cards')}><Layers /> Flashcards <span className="tab-n">{cards.length}</span></button>
         {r.files.length > 0 && <button role="tab" aria-selected={mode === 'files'} className={mode === 'files' ? 'on' : ''} onClick={() => setMode('files')}><Paperclip /> Files <span className="tab-n">{r.files.length}</span></button>}
+        <span className="res-tabs-gap" />
+        <QuickzyButton small title={r.title} subject={r.subject} id={r.id} questions={qs} cards={cards.map(c => ({ term: c.front, def: c.back }))} />
       </nav>
 
       <div className="res-body" style={{ maxWidth: mode === 'read' ? 1100 : 860 }}>

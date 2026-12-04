@@ -28,6 +28,9 @@ const STEP_ICON: Record<StepId, typeof Check> = { learn: BookOpen, notes: Notebo
 const STEP_MODE: Record<StepId, string> = { learn: '', notes: '?mode=notes', practise: '?mode=quiz', cards: '?mode=cards', mastered: '' }
 const STEP_KIND: Record<StepId, Log['kind']> = { learn: 'read', notes: 'note', practise: 'quiz', cards: 'cards', mastered: 'read' }
 const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
+import { myAssignments, myOrgs, league, type Assignment, type MyOrg, type LeagueRow } from '../lib/orgs'
+import { SchoolSeal } from '../components/OrgBadge'
+import { School as SchoolIcon } from 'lucide-react'
 const manualKey = () => `scientio-tasks-${new Date().toDateString()}`
 
 export default function Home() {
@@ -45,6 +48,8 @@ export default function Home() {
   const [noted, setNoted] = useState<Set<string>>(new Set())
   const [ticked, setTicked] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(manualKey()) || '[]') } catch { return [] } })
   const [showExam, setShowExam] = useState(sp.get('exam') === 'new')
+  const [work, setWork] = useState<Assignment[]>([])
+  const [school, setSchool] = useState<{ org: MyOrg; rows: LeagueRow[] } | null>(null)
   const [ex, setEx] = useState({ subject: profile?.subjects[0] ?? 'Mathematics', title: '', exam_date: '' })
 
   const loadExams = () => profile && supabase.from('edu_exams').select('*').eq('user_id', profile.id).gte('exam_date', new Date().toISOString().slice(0, 10)).order('exam_date').then(({ data }) => setExams((data ?? []) as Exam[]))
@@ -56,6 +61,8 @@ export default function Home() {
       .eq('user_id', uid).order('created_at', { ascending: false }).limit(300)
       .then(({ data }) => setAttempts((data ?? []) as unknown as AttemptRow[]))
     loadExams()
+    myAssignments().then(setWork).catch(() => {})
+    myOrgs().then(async os => { const o = os[0]; if (o) setSchool({ org: o, rows: await league(o.id).catch(() => []) }) }).catch(() => {})
     dueCount(uid).then(setDue)
     supabase.from('edu_notes').select('resource_id').eq('user_id', uid).not('resource_id', 'is', null)
       .then(({ data }) => setNoted(new Set((data ?? []).map(n => n.resource_id as string))))
@@ -97,6 +104,16 @@ export default function Home() {
 
   const tasks = useMemo<Task[]>(() => {
     const list: Task[] = []
+    for (const a of work.slice(0, 3)) {
+      const since = new Date(a.created_at).getTime()
+      const did = log.some(l => l.resource_id === a.resource_id && new Date(l.created_at).getTime() >= since)
+      const due = a.due_at ? new Date(a.due_at) : null
+      list.push({
+        id: `a-${a.id}`, icon: SchoolIcon, title: `${a.title}`,
+        sub: `Set by ${a.teacher ?? 'your teacher'} for ${a.class}${due ? `, due ${due.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}.${a.note ? ` "${a.note}"` : ''}`,
+        xp: 30, done: did, href: `/r/${a.resource_id}`,
+      })
+    }
     const mis = mistakes.misconceptions.length
     if (mis) list.push({ id: 'mis', icon: AlertTriangle, title: `Fix ${mis} answer${mis > 1 ? 's' : ''} you were sure about`, sub: 'You felt confident but got them wrong. These matter most.', xp: mis * 10, done: false, href: '/revise?tab=missed' })
 
@@ -127,7 +144,7 @@ export default function Home() {
     list.push({ id: 'note', icon: NotebookPen, title: 'Write one note in your own words', sub: 'Even three lines. Writing it down is half of remembering it.', xp: 5, done: today.notes > 0, href: topics[0] ? `/r/${topics[0].r.id}?mode=notes` : '/library?tab=notes' })
     list.push({ id: 'focus', icon: Timer, title: 'Do 25 minutes of focus', sub: focus.on ? 'Running now. Keep going.' : 'Phone away. The timer counts it for you.', xp: 50, done: today.focus >= 25, progress: [Math.min(today.focus, 25), 25], action: () => (focus.on ? nav('/revise') : focus.start(25)) })
     return list.map(t => ({ ...t, done: t.done || ticked.includes(t.id) }))
-  }, [mistakes, due, today, topics, subjects, ticked, focus, nav])
+  }, [work, log, mistakes, due, today, topics, subjects, ticked, focus, nav])
 
   function tick(id: string) {
     const next = ticked.includes(id) ? ticked.filter(x => x !== id) : [...ticked, id]
@@ -228,6 +245,22 @@ export default function Home() {
               </ul>
             )}
           </section>
+
+          {school && (
+            <section className="side-block">
+              <div className="side-head"><h2>This week's league</h2><Link to={`/org?o=${school.org.id}`} viewTransition>{school.org.verified && <SchoolSeal size={14} />} {school.org.name} <ChevronRight /></Link></div>
+              {school.rows.length === 0 ? <p className="side-empty">No students in the league yet.</p> : (() => {
+                const i = school.rows.findIndex(r => r.id === profile?.id)
+                const near = i < 0 ? school.rows.slice(0, 3) : school.rows.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 3)
+                const start = i < 0 ? 0 : Math.max(0, i - 1)
+                return (
+                  <ol className="mini-league">
+                    {near.map((r, k) => <li key={r.id} className={r.id === profile?.id ? 'me' : ''}><span>{start + k + 1}</span><b>{r.id === profile?.id ? 'You' : r.name}</b><em>{r.xp} XP</em></li>)}
+                  </ol>
+                )
+              })()}
+            </section>
+          )}
 
           <section className="side-block">
             <div className="side-head"><h2>Exams</h2><button className="linkish" onClick={() => setShowExam(s => !s)}><Plus /> Add</button></div>

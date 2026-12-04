@@ -8,6 +8,8 @@ import { getResourceNote, ensureResourceNote, saveNote, createRevision, addCards
 import { useAutosave } from '../lib/useAutosave'
 import { NoteEditor } from './NoteEditor'
 import { NotesMagic } from './NotesMagic'
+import { QuickzyButton } from './QuickzyButton'
+import { pairsFromNotes } from '../lib/quickzy'
 import { useToast } from './Toast'
 
 /** "My notes" for one resource: private to the learner, saved as they type. */
@@ -55,7 +57,10 @@ export function ResourceNotes({ resource, onHasNote }: { resource: { id: string;
           <NotebookPen size={20} />
           <div><b>My notes</b><div className="faint">Only you can see these. Select text while reading to add it here.</div></div>
         </div>
-        <button className="btn sm" disabled={!body.trim()} onClick={() => setMagic('cards')}><Wand2 /> Turn into flashcards and a quiz</button>
+        <div className="row wrap" style={{ gap: 6 }}>
+          <QuickzyButton small title={`${resource.title}: my notes`} subject={resource.subject} id={resource.id} cards={pairsFromNotes(body)} />
+          <button className="btn sm" disabled={!body.trim()} onClick={() => setMagic('cards')}><Wand2 /> Turn into flashcards and a quiz</button>
+        </div>
       </div>
       <NoteEditor value={body} onChange={setBody} saveState={state} />
       {magic && profile && (

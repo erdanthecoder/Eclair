@@ -1,13 +1,15 @@
 import { BASE } from '../lib/base'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Eye, EyeOff, ArrowRight, ArrowLeft, Check, X, Mail, ArrowUpFromLine } from 'lucide-react'
+import { Eye, EyeOff, ArrowRight, ArrowLeft, Check, X, Mail, ArrowUpFromLine, Fingerprint, IdCard } from 'lucide-react'
+import { signInWithPasskey, signInWithCard, passkeysSupported } from '../lib/passkey'
 import { supabase, errMsg } from '../lib/supabase'
 import { firebaseReady, googleIdTokenViaFirebase } from '../lib/firebase'
 import { Brand, Logo } from '../components/Logo'
 import { startOneTap } from '../lib/onetap'
 
-type Mode = 'signin' | 'signup' | 'reset' | 'link'
+type Mode = 'signin' | 'signup' | 'reset' | 'link' | 'card'
+function fmtCode(v: string) { const c = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); return c.length > 5 ? `${c.slice(0, 5)}-${c.slice(5)}` : c }
 type Last = { name?: string; email?: string; avatar?: string | null; method?: 'google' | 'email' }
 const APP_URL = window.location.origin + BASE
 
@@ -101,14 +103,15 @@ function StudentCard({ name, email, mode, last }: { name: string; email: string;
 export default function AuthPage() {
   const [sp] = useSearchParams()
   const last = useMemo<Last | null>(() => { try { return JSON.parse(localStorage.getItem('scientio-last') || 'null') } catch { return null } }, [])
-  const [mode, setMode] = useState<Mode>(sp.get('mode') === 'signup' ? 'signup' : 'signin')
+  const [mode, setMode] = useState<Mode>(sp.get('card') ? 'card' : sp.get('mode') === 'signup' ? 'signup' : 'signin')
   const [step, setStep] = useState(0)                      // sign-up: 0 name, 1 email, 2 password
   const [email, setEmail] = useState(mode === 'signin' ? last?.email ?? '' : '')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [show, setShow] = useState(false)
   const [caps, setCaps] = useState(false)
-  const [busy, setBusy] = useState<'' | 'email' | 'google' | 'azure'>('')
+  const [busy, setBusy] = useState<'' | 'email' | 'google' | 'azure' | 'passkey' | 'card'>('')
+  const [card, setCard] = useState(() => fmtCode(sp.get('card') ?? ''))
   const [msg, setMsg] = useState<{ t: string; err?: boolean; action?: 'signin' | 'resend' | 'reset' } | null>(null)
   const [sent, setSent] = useState<null | 'confirm' | 'link' | 'reset'>(null)
   const [providers, setProviders] = useState<{ google: boolean; azure: boolean }>({ google: firebaseReady, azure: false })
@@ -196,11 +199,28 @@ export default function AuthPage() {
     setMsg(error ? { ...human(error), err: true } : { t: 'Sent again. It can take a minute to arrive.' })
   }
 
+  async function passkey() {
+    setMsg(null); setBusy('passkey')
+    try { await signInWithPasskey() } catch (e) { setMsg({ t: errMsg(e), err: true }) } finally { setBusy('') }
+  }
+  async function cardSubmit(e?: FormEvent) {
+    e?.preventDefault(); setMsg(null); setBusy('card')
+    try { await signInWithCard(card) } catch (err) { setMsg({ t: errMsg(err), err: true }) } finally { setBusy('') }
+  }
+  // scanned a card's QR code: sign straight in
+  const autoCard = useRef(false)
+  useEffect(() => {
+    if (autoCard.current || mode !== 'card' || card.replace(/-/g, '').length !== 10) return
+    autoCard.current = true
+    cardSubmit()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const social = providers.google || providers.azure
   const heading = mode === 'signup'
     ? ['First, what should we call you?', `Nice to meet you, ${name.trim().split(/\s+/)[0]}. Your email?`, 'Last step: pick a password.'][step]
     : mode === 'signin' ? (last?.name ? `Welcome back, ${last.name.split(' ')[0]}.` : 'Welcome back.')
-    : mode === 'link' ? 'Get a sign-in link by email.' : 'Forgot your password?'
+    : mode === 'link' ? 'Get a sign-in link by email.' : mode === 'card' ? 'Sign in with your school card.' : 'Forgot your password?'
 
   return (
     <div className="signin">
@@ -253,10 +273,36 @@ export default function AuthPage() {
                     )}
                     {providers.azure && <button className="btn lg social-btn" onClick={microsoft} disabled={!!busy}>{busy === 'azure' ? <span className="spinner sm" /> : <MicrosoftLogo />} Continue with Microsoft</button>}
                   </div>
+                  {mode === 'signin' && <div className="alt-ways">
+                  {passkeysSupported() && <button className="btn lg" onClick={passkey} disabled={!!busy}>{busy === 'passkey' ? <span className="spinner sm" /> : <Fingerprint />} Passkey</button>}
+                  <button className="btn lg" onClick={() => switchMode('card')} disabled={!!busy}><IdCard /> School card</button>
+                </div>}
                   <div className="divider">{mode === 'signup' ? 'or sign up with email' : 'or with email'}</div>
                 </>
               )}
 
+
+              {mode === 'signin' && !social && <div className="alt-ways">
+                  {passkeysSupported() && <button className="btn lg" onClick={passkey} disabled={!!busy}>{busy === 'passkey' ? <span className="spinner sm" /> : <Fingerprint />} Passkey</button>}
+                  <button className="btn lg" onClick={() => switchMode('card')} disabled={!!busy}><IdCard /> School card</button>
+                </div>}
+
+              {mode === 'card' ? (
+                <form className="signin-fields" onSubmit={cardSubmit} noValidate>
+                  <p className="signin-sub" style={{ marginTop: -6 }}>Type the code under your name on the card your teacher gave you, or scan the QR code with your camera.</p>
+                  <label className="fld">
+                    <span>Card code</span>
+                    <input ref={inputRef} className="card-code" value={card} onChange={e => { setCard(fmtCode(e.target.value)); setMsg(null) }} placeholder="ABCDE-12345"
+                      autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} inputMode="text" maxLength={11} aria-label="Card code" />
+                  </label>
+                  {msg && <div className={`auth-note ${msg.err ? 'err' : ''}`} role="alert">{msg.t}</div>}
+                  <div className="signin-actions">
+                    <button className="btn primary lg block" disabled={!!busy || card.replace(/-/g, '').length !== 10}>
+                      {busy === 'card' ? <span className="spinner sm light" /> : <>Sign in <ArrowRight /></>}
+                    </button>
+                  </div>
+                </form>
+              ) : (
               <form className="signin-fields" onSubmit={submit} noValidate>
                 {mode === 'signup' && step === 0 && (
                   <label className="fld">
@@ -313,10 +359,11 @@ export default function AuthPage() {
                   </button>
                 </div>
               </form>
+              )}
 
               <div className="signin-alt">
                 {mode === 'signin' && <button className="linkish" onClick={() => switchMode('link')}>Sign in with an email link instead</button>}
-                {(mode === 'reset' || mode === 'link') && <button className="linkish" onClick={() => switchMode('signin')}><ArrowLeft size={14} /> Back to sign in</button>}
+                {(mode === 'reset' || mode === 'link' || mode === 'card') && <button className="linkish" onClick={() => switchMode('signin')}><ArrowLeft size={14} /> {mode === 'card' ? 'Sign in another way' : 'Back to sign in'}</button>}
               </div>
             </>
           )}

@@ -2,7 +2,7 @@ import { useGame } from '../lib/gamectx'
 import { levelOf, DAILY_GOAL } from '../lib/game'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
-import { Home, Compass, Library, ShieldCheck, Plus, Search } from 'lucide-react'
+import { Home, Compass, Library, ShieldCheck, Plus, Search, School } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Brand } from './Logo'
 import { AccountMenu } from './AccountMenu'
@@ -11,21 +11,12 @@ import { useEffect } from 'react'
 import { FocusWidget } from './FocusWidget'
 import { CommandPalette } from './CommandPalette'
 
-function GoPlusIcon({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <defs><linearGradient id="gp-i" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffd36e" /><stop offset="1" stopColor="#ff7a3d" /></linearGradient></defs>
-      <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2Z" fill="url(#gp-i)" />
-      <path d="M19 15.5v5M16.5 18h5" stroke="url(#gp-i)" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 const ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/discover', label: 'Discover', icon: Compass },
   { to: '/create', create: true },
   { to: '/library', label: 'My Resources', short: 'Mine', icon: Library },
+  { to: '/org', label: 'Organisation', short: 'School', icon: School },
 ] as const
 
 export function Layout() {
@@ -74,9 +65,6 @@ export function Layout() {
             <t.icon /><span className={'short' in t ? 'l-long' : ''}>{t.label}</span>{'short' in t && <span className="l-short">{t.short}</span>}
           </NavLink>
         ))}
-        <NavLink to="/goplus" viewTransition className={({ isActive }) => `dock-item dock-goplus ${isActive ? 'active' : ''}`}>
-          <GoPlusIcon /><span>Go+</span>
-        </NavLink>
       </nav>
       <FocusWidget />
       <CommandPalette />

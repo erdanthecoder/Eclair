@@ -7,8 +7,10 @@ import type { Profile, Resource } from '../lib/types'
 import { Avatar } from '../components/Avatar'
 import { NameBadges } from '../components/Badges'
 import { useToast } from '../components/Toast'
+import { VerifiedSchool, Crest } from '../components/OrgBadge'
+import { verifyOrg } from '../lib/orgs'
 
-type Tab = 'review' | 'verify' | 'people' | 'support'
+type Tab = 'review' | 'verify' | 'schools' | 'people' | 'support'
 
 export default function Owner() {
   const [tab, setTab] = useState<Tab>('review')
@@ -19,11 +21,13 @@ export default function Owner() {
       <div className="tabs" style={{ alignSelf: 'flex-start' }}>
         <button className={tab === 'review' ? 'on' : ''} onClick={() => setTab('review')}>Review queue</button>
         <button className={tab === 'verify' ? 'on' : ''} onClick={() => setTab('verify')}>Verification</button>
+        <button className={tab === 'schools' ? 'on' : ''} onClick={() => setTab('schools')}>Schools</button>
         <button className={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}>People & badges</button>
         <button className={tab === 'support' ? 'on' : ''} onClick={() => setTab('support')}>Support inbox</button>
       </div>
       {tab === 'review' && <ReviewQueue />}
       {tab === 'verify' && <Verify />}
+      {tab === 'schools' && <Schools />}
       {tab === 'people' && <People />}
       {tab === 'support' && <Inbox />}
     </div>
@@ -153,4 +157,33 @@ function Inbox() {
       <div className="row"><button className="btn primary sm" onClick={() => reply(t.id, 'answered')}>Send reply</button><button className="btn sm" onClick={() => reply(t.id, 'closed')}>Close</button></div>
     </div>
   ))}</div>
+}
+
+type SchoolRow = { id: string; name: string; city: string | null; country: string | null; verified: boolean; requested: string | null; created_at: string; members: number; admin: string | null }
+function Schools() {
+  const toast = useToast()
+  const [rows, setRows] = useState<SchoolRow[] | null>(null)
+  const load = () => supabase.rpc('edu_orgs_admin').then(({ data, error }) => { if (error) toast(errMsg(error), 'error'); setRows((data ?? []) as SchoolRow[]) })
+  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  async function set(o: SchoolRow, v: boolean) {
+    try { await verifyOrg(o.id, v); toast(v ? `${o.name} is now a verified school` : 'Badge removed'); load() } catch (e) { toast(errMsg(e), 'error') }
+  }
+  if (!rows) return <div className="skeleton" style={{ height: 200 }} />
+  if (!rows.length) return <div className="empty">No schools yet.</div>
+  return (
+    <div className="stack" style={{ gap: 10 }}>
+      <p className="muted" style={{ margin: 0 }}>Check that a school is real (website, staff page, an email from the school) before giving the badge. Schools that asked are at the top.</p>
+      {rows.map(o => (
+        <div key={o.id} className="card row wrap" style={{ gap: 14, alignItems: 'center' }}>
+          <Crest name={o.name} size={40} />
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div className="row wrap" style={{ gap: 8 }}><b>{o.name}</b>{o.verified && <VerifiedSchool small />}{!o.verified && o.requested && <span className="chip warn">Asked {new Date(o.requested).toLocaleDateString()}</span>}</div>
+            <div className="faint">{[o.city, o.country].filter(Boolean).join(', ') || 'No place given'}, {o.members} member{o.members === 1 ? '' : 's'}, admin {o.admin ?? 'unknown'}</div>
+          </div>
+          <Link to={`/org?o=${o.id}`} className="btn sm ghost">Open</Link>
+          <button className={`btn sm ${o.verified ? 'ghost' : 'primary'}`} onClick={() => set(o, !o.verified)}>{o.verified ? 'Remove badge' : 'Give Verified badge'}</button>
+        </div>
+      ))}
+    </div>
+  )
 }

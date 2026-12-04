@@ -12,6 +12,8 @@ import { useToast } from '../components/Toast'
 import { ModeSwatches } from '../components/ModePicker'
 import { getMode, setMode, type Mode } from '../lib/modes'
 import { useFocus } from '../lib/focus'
+import { addPasskey, passkeysSupported, deviceName } from '../lib/passkey'
+import { Fingerprint } from 'lucide-react'
 
 type Tab = 'profile' | 'security' | 'badges' | 'goplus' | 'appearance'
 
@@ -157,6 +159,7 @@ function SecuritySettings() {
 
   return (
     <>
+      <Passkeys />
       <div className="card stack">
         <div className="row between wrap">
           <div><h2 style={{ margin: 0 }}><Smartphone size={20} style={{ verticalAlign: -3 }} /> Authenticator app (2FA)</h2>
@@ -270,5 +273,41 @@ function Appearance() {
         <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={() => (focus.on ? focus.stop() : focus.start(25))}>{focus.on ? 'Stop Focus mode' : 'Start Focus mode'}</button>
       </div>
     </>
+  )
+}
+
+type PK = { id: string; name: string; created_at: string; last_used_at: string | null }
+function Passkeys() {
+  const toast = useToast()
+  const [keys, setKeys] = useState<PK[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const load = () => supabase.from('edu_passkeys').select('id, name, created_at, last_used_at').order('created_at').then(({ data }) => setKeys((data ?? []) as PK[]))
+  useEffect(() => { load() }, [])
+  async function add() {
+    setBusy(true)
+    try { if (await addPasskey(deviceName())) { toast('Passkey added. Next time, sign in with it.'); load() } }
+    catch (e) { toast(errMsg(e), 'error') } finally { setBusy(false) }
+  }
+  async function remove(k: PK) {
+    if (!confirm(`Remove the passkey "${k.name}"? You can add it again later.`)) return
+    const { error } = await supabase.from('edu_passkeys').delete().eq('id', k.id)
+    if (error) return toast(errMsg(error), 'error')
+    load()
+  }
+  return (
+    <div className="card stack">
+      <div className="row between wrap">
+        <div><h2 style={{ margin: 0 }}><Fingerprint size={20} style={{ verticalAlign: -3 }} /> Passkeys</h2>
+          <p className="faint" style={{ margin: 0 }}>Sign in with your face, fingerprint or screen lock instead of a password.</p></div>
+        {keys && keys.length > 0 ? <span className="chip success"><Check /> {keys.length} saved</span> : <span className="chip">None yet</span>}
+      </div>
+      {keys?.map(k => (
+        <div key={k.id} className="file-row"><Fingerprint /><span style={{ flex: 1 }}>{k.name}<span className="faint" style={{ display: 'block', fontSize: '.8rem' }}>Added {new Date(k.created_at).toLocaleDateString()}{k.last_used_at ? `, last used ${new Date(k.last_used_at).toLocaleDateString()}` : ''}</span></span>
+          <button className="btn ghost sm danger" onClick={() => remove(k)}><Trash2 /> Remove</button></div>
+      ))}
+      {passkeysSupported()
+        ? <button className="btn primary" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={add}><Fingerprint /> {busy ? 'Waiting for your device' : 'Add a passkey on this device'}</button>
+        : <p className="faint" style={{ margin: 0 }}>This browser cannot make passkeys. Try Chrome, Safari or Edge.</p>}
+    </div>
   )
 }

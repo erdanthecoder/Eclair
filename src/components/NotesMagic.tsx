@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { QuickzyButton } from './QuickzyButton'
 import { Wand2, X, Check, Layers, ListChecks, Lightbulb, Cpu, Download, Loader2, MonitorSmartphone } from 'lucide-react'
 import { extractPairs, makeMcqs, type Pair } from '../lib/autogen'
 import { aiStatus, generateFromNotes, type AiStatus } from '../lib/localai'
@@ -206,6 +207,7 @@ function AiPane({ body, onAddCards, onAddQuestions, onAddAll, onClose }: Props) 
           <button className="btn primary lg" disabled={!cards.length && !qs.length} onClick={add}>
             <Check /> Add {cards.length} flashcard{cards.length === 1 ? '' : 's'} and {qs.length} question{qs.length === 1 ? '' : 's'}
           </button>
+          <QuickzyButton title="My notes" cards={cards} questions={qs.map(q => ({ ...q, kind: 'mcq' }))} />
           <button className="btn" onClick={run}>Try again</button>
         </div>
       </>
