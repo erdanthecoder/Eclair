@@ -6,6 +6,8 @@ import { Avatar } from './Avatar'
 import { NameBadges } from './Badges'
 import { SubjectCover } from './Art'
 import { curriculumOf } from '../lib/types'
+import { useGame } from '../lib/gamectx'
+import { masteryOf } from '../lib/mastery'
 
 const ICON = { guide: BookOpen, formulas: Sigma, notes: StickyNote, presentation: Presentation, document: FileText, revision: Sparkles }
 
@@ -19,6 +21,9 @@ export function StatusChip({ r }: { r: Resource }) {
 
 export function ResourceCard({ r, showStatus }: { r: Resource; showStatus?: boolean }) {
   const Icon = ICON[r.kind] ?? BookOpen
+  const { mastery } = useGame()
+  const m = mastery[r.id]
+  const mv = m ? masteryOf(m, { hasBody: !!r.body?.trim() }) : null
   return (
     <Link to={`/r/${r.id}`} className="card hover rcard">
       <div className="rcard-cover"><SubjectCover subject={r.subject} image={r.cover_url} height={112} /></div>
@@ -31,6 +36,12 @@ export function ResourceCard({ r, showStatus }: { r: Resource; showStatus?: bool
         <div className="faint">{curriculumOf(r.curriculum) ? `${curriculumOf(r.curriculum)!.flag} ` : ''}{KIND_LABEL[r.kind]}{r.level ? `, ${r.level}` : ''}</div>
       </div>
       {r.summary && <div className="sum">{r.summary}</div>}
+      {mv && (
+        <div className="rcard-mastery" title="How well you know this">
+          <span className="carry-bar"><i className={`stage-${mv.stage.tone}`} style={{ width: `${Math.max(mv.pct, 3)}%` }} /></span>
+          <span>{mv.pct}% {mv.stage.label.toLowerCase()}</span>
+        </div>
+      )}
       <div className="foot">
         {r.author ? (
           <span className="row" style={{ gap: 6, minWidth: 0 }}>

@@ -24,7 +24,6 @@ export default function Settings() {
   ]
   return (
     <>
-      <div className="eyebrow">Make it yours</div>
       <h1>Settings</h1>
       <div className="settings-grid" style={{ marginTop: 16 }}>
         <nav className="settings-nav">

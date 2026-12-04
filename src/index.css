@@ -1186,3 +1186,22 @@ em.stage-mastered { color: var(--success); }
 .splash { background: #1b2852; }
 .glow-border::before, .glow-border::after { display: none; }
 h1 em, h2 em, .greet-title em { font-family: inherit; font-style: normal; font-weight: inherit; }
+
+/* exercise-book covers */
+.cover.exbook { background-image: linear-gradient(90deg, rgba(0,0,0,.22) 0 9px, rgba(255,255,255,.08) 9px 11px, transparent 11px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E"); }
+.exlabel { width: min(64%, 200px); background: #fbf8f1; border-radius: 4px; padding: 8px 10px 7px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.25); transform: rotate(-.6deg); transition: transform .4s var(--spring); }
+.exlabel-top { display: flex; align-items: center; gap: 6px; color: #1a1f2e; min-width: 0; }
+.exlabel-top svg { width: 15px; height: 15px; flex: none; opacity: .75; }
+.exlabel-top b { font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exlabel i { display: block; height: 1px; background: #cfc5b2; }
+.card:hover .exlabel, a:hover .exlabel { transform: rotate(0deg) translateY(-1px); }
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 600; }
+.rcard-mastery { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--text-3); font-weight: 600; }
+.lvchip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: .8rem; }
+.lvchip:hover { text-decoration: none; border-color: var(--border-strong); }
+.lvchip b { width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: var(--surface); display: grid; place-items: center; font: 800 .85rem var(--font-display); }
+.lvchip-bars { display: flex; flex-direction: column; gap: 3px; width: 54px; }
+.lvchip-bars i { display: block; height: 4px; border-radius: 2px; background: var(--primary); min-width: 2px; box-shadow: 0 0 0 0; }
+.lvchip-bars i.g { background: var(--amber); }
+.lvchip-xp { color: var(--text-2); font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) { .lvchip-xp { display: none; } }

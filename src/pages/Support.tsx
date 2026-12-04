@@ -32,12 +32,12 @@ export default function Support() {
     const { error } = await supabase.from('edu_support_tickets').insert({ user_id: profile.id, subject: subject.trim(), message: message.trim() })
     setBusy(false)
     if (error) return toast(errMsg(error), 'error')
-    setSubject(''); setMessage(''); toast('Message sent — we usually reply within 48 hours'); load()
+    setSubject(''); setMessage(''); toast('Message sent. We usually reply within 48 hours'); load()
   }
 
   return (
     <div className="stack" style={{ maxWidth: 820, gap: 18 }}>
-      <div><h1><LifeBuoy size={26} style={{ verticalAlign: -4, color: 'var(--primary)' }} /> Scientio Support</h1><p className="muted">Questions, bugs, reports or verification help — we're here.</p></div>
+      <div><h1><LifeBuoy size={26} style={{ verticalAlign: -4, color: 'var(--primary)' }} /> Scientio Support</h1><p className="muted">Questions, bugs, reports or verification help, we're here.</p></div>
       <div className="card stack" style={{ gap: 4 }}>
         {FAQ.map(([q, a]) => (
           <details key={q} style={{ padding: '10px 4px', borderBottom: '1px solid var(--border)' }}>

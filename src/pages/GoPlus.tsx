@@ -57,7 +57,7 @@ export default function GoPlus() {
           <p>Scientio Go+ is for teachers and students who take creating seriously.</p>
           {profile?.go_plus ? (
             <div className="row wrap">
-              <span className="gp-status"><Crown size={16} /> {profile.is_owner ? 'Founder — Go+ included forever' : 'Go+ is active on your account'}</span>
+              <span className="gp-status"><Crown size={16} /> {profile.is_owner ? 'Founder. Go+ included forever' : 'Go+ is active on your account'}</span>
               <Link to="/create" className="btn white lg">Create a resource</Link>
             </div>
           ) : (

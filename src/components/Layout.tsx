@@ -1,3 +1,5 @@
+import { useGame } from '../lib/gamectx'
+import { levelOf, DAILY_GOAL } from '../lib/game'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
 import { Home, Compass, Library, ShieldCheck, Plus, Search } from 'lucide-react'
@@ -54,6 +56,7 @@ export function Layout() {
         </button>
         <div className="row topbar-actions">
           {profile?.is_owner && <NavLink to="/owner" viewTransition className="icon-btn owner-link" title="Owner console" aria-label="Owner console"><ShieldCheck /></NavLink>}
+          <LevelChip />
           <AccountMenu />
         </div>
       </header>
@@ -78,5 +81,19 @@ export function Layout() {
       <FocusWidget />
       <CommandPalette />
     </div>
+  )
+}
+
+function LevelChip() {
+  const { stats, ready } = useGame()
+  if (!ready) return null
+  const lv = levelOf(stats.xp)
+  const goal = Math.min(1, stats.today / DAILY_GOAL)
+  return (
+    <Link to="/" viewTransition className="lvchip" title={`Level ${lv.level}: ${lv.toNext} XP to the next level. Today ${stats.today} of ${DAILY_GOAL} XP.`}>
+      <b>{lv.level}</b>
+      <span className="lvchip-bars"><i style={{ width: `${lv.progress * 100}%` }} /><i className="g" style={{ width: `${goal * 100}%` }} /></span>
+      <span className="lvchip-xp">{stats.today} XP today</span>
+    </Link>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useGame } from '../lib/gamectx'
-import { Sparkles, Layers, PenLine } from 'lucide-react'
+import { Layers, PenLine } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import type { Flashcard, Question } from '../lib/types'
@@ -74,8 +74,7 @@ export default function Revise() {
   return (
     <div className="stack" style={{ maxWidth: 820, gap: 18 }}>
       <div>
-        <div className="eyebrow">Built from your mistakes</div>
-        <h1>Revision <em>Mix</em> <Sparkles size={26} style={{ verticalAlign: -2, color: 'var(--amber)' }} /></h1>
+        <h1>Revision <em>Mix</em></h1>
         <p className="muted">Built for you from flashcards that are due and every question you got wrong last time. Ten focused minutes beats an hour of rereading.</p>
       </div>
       <div className="tabs" style={{ alignSelf: 'flex-start' }}>

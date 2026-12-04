@@ -38,7 +38,7 @@ export default function Library() {
     e.preventDefault(); if (!profile) return
     const { data, error } = await supabase.from('edu_books').insert({ ...nb, curriculum: nb.curriculum ?? profile.curriculum, author_id: profile.id }).select('id').single()
     if (error) return toast(errMsg(error), 'error')
-    toast('Book created — now add units'); nav(`/book/${data.id}`)
+    toast('Book created, now add units'); nav(`/book/${data.id}`)
   }
 
   const shown = (items ?? []).filter(r => filter === 'all' ? true : filter === 'private' ? r.visibility === 'private' : r.visibility === 'public' && r.status === filter)
@@ -46,7 +46,7 @@ export default function Library() {
   return (
     <>
       <div className="row between wrap">
-        <div><div className="eyebrow">Everything you made</div><h1>My <em>resources</em></h1><p className="muted">Everything you've made — private revision, published guides, books and units.</p></div>
+        <div><h1>My <em>resources</em></h1><p className="muted">Everything you've made: private revision, published guides, books and units.</p></div>
         <Link to="/create" className="btn primary"><Plus /> New resource</Link>
       </div>
       <div className="tabs" style={{ marginBottom: 18 }}>

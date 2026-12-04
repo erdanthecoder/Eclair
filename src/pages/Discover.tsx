@@ -55,8 +55,8 @@ export default function Discover() {
   return (
     <>
       <div className="row between wrap">
-        <div><div className="eyebrow">Learn from the best</div><h1>Discover <em>something new</em></h1>
-          <p className="muted">Topics explained by teachers and top students — methods, formulas, word equations, slides and books.</p></div>
+        <div><h1>Discover <em>something new</em></h1>
+          <p className="muted">Topics explained by teachers and top students: methods, formulas, word equations, slides and books.</p></div>
       </div>
 
       <div className="card stack" style={{ padding: 14 }}>

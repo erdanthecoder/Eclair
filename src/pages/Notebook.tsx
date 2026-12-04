@@ -49,7 +49,7 @@ export default function Notebook({ embedded }: { embedded?: boolean }) {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      {!embedded && <div><div className="eyebrow">Your notebook</div><h1 style={{ margin: 0 }}>Notes</h1></div>}
+      {!embedded && <div><h1 style={{ margin: 0 }}>Notes</h1></div>}
       <div className="row wrap" style={{ gap: 10 }}>
         <label className="nb-search">
           <Search size={17} />

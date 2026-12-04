@@ -5,21 +5,21 @@ import {
 
 /* ---------- subject cover art ---------- */
 const SUBJECT_ART: Record<string, { from: string; to: string; icon: LucideIcon }> = {
-  Mathematics: { from: '#6d5bff', to: '#3b82f6', icon: Calculator },
-  Physics: { from: '#0ea5e9', to: '#4f46e5', icon: Atom },
-  Chemistry: { from: '#14b8a6', to: '#0e7490', icon: FlaskConical },
-  Biology: { from: '#22c55e', to: '#0f766e', icon: Dna },
-  English: { from: '#f43f5e', to: '#9333ea', icon: BookText },
-  History: { from: '#d97706', to: '#9a3412', icon: Landmark },
-  Geography: { from: '#10b981', to: '#2563eb', icon: Globe2 },
-  'Computer Science': { from: '#334155', to: '#4f46e5', icon: Code2 },
-  Economics: { from: '#059669', to: '#ca8a04', icon: TrendingUp },
-  Business: { from: '#0f172a', to: '#475569', icon: Briefcase },
-  Languages: { from: '#ec4899', to: '#f97316', icon: Languages },
-  Art: { from: '#f97316', to: '#db2777', icon: Palette },
-  Music: { from: '#8b5cf6', to: '#ec4899', icon: Music },
-  Psychology: { from: '#a855f7', to: '#6366f1', icon: Brain },
-  General: { from: '#6d5bff', to: '#0ea5a4', icon: GraduationCap },
+  Mathematics: { from: '#2f4a7a', to: '#2f4a7a', icon: Calculator },
+  Physics: { from: '#34506b', to: '#34506b', icon: Atom },
+  Chemistry: { from: '#2e6b63', to: '#2e6b63', icon: FlaskConical },
+  Biology: { from: '#3e6b3a', to: '#3e6b3a', icon: Dna },
+  English: { from: '#7a2e3a', to: '#7a2e3a', icon: BookText },
+  History: { from: '#8a5a2b', to: '#8a5a2b', icon: Landmark },
+  Geography: { from: '#2f6a55', to: '#2f6a55', icon: Globe2 },
+  'Computer Science': { from: '#3a3f4a', to: '#3a3f4a', icon: Code2 },
+  Economics: { from: '#6b5a2a', to: '#6b5a2a', icon: TrendingUp },
+  Business: { from: '#3c4356', to: '#3c4356', icon: Briefcase },
+  Languages: { from: '#8a3f2e', to: '#8a3f2e', icon: Languages },
+  Art: { from: '#9a4a2e', to: '#9a4a2e', icon: Palette },
+  Music: { from: '#5a3f6b', to: '#5a3f6b', icon: Music },
+  Psychology: { from: '#5a4a7a', to: '#5a4a7a', icon: Brain },
+  General: { from: '#22336b', to: '#22336b', icon: GraduationCap },
 }
 
 export function SubjectCover({ subject, image, height = 120, radius = 0 }: { subject: string; image?: string | null; height?: number; radius?: number }) {
@@ -28,19 +28,13 @@ export function SubjectCover({ subject, image, height = 120, radius = 0 }: { sub
     return <div className="cover" style={{ height, borderRadius: radius, backgroundImage: `url("${encodeURI(image)}")` }} role="img" aria-label={`${subject} cover`} />
   }
   const Icon = a.icon
+  // looks like a school exercise book: plain coloured cover, a spine, and a white label
   return (
-    <div className="cover" style={{ height, borderRadius: radius, background: `linear-gradient(135deg, ${a.from}, ${a.to})` }} aria-hidden>
-      <svg className="cover-pattern" width="100%" height="100%">
-        <defs>
-          <pattern id={`dots-${subject.replace(/\W/g, '')}`} width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.4" fill="rgba(255,255,255,.22)" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#dots-${subject.replace(/\W/g, '')})`} />
-        <circle cx="88%" cy="-10%" r="90" fill="rgba(255,255,255,.12)" />
-        <circle cx="8%" cy="120%" r="70" fill="rgba(255,255,255,.10)" />
-      </svg>
-      <Icon className="cover-icon" strokeWidth={1.4} />
+    <div className="cover exbook" style={{ height, borderRadius: radius, backgroundColor: a.from }} aria-hidden>
+      <div className="exlabel">
+        <span className="exlabel-top"><Icon strokeWidth={1.8} /><b>{subject}</b></span>
+        <i /><i />
+      </div>
     </div>
   )
 }

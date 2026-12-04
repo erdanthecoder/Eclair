@@ -173,7 +173,7 @@ export default function Editor() {
   return (
     <div className="stack" style={{ maxWidth: 900, gap: 18 }}>
       <div className="row between wrap">
-        <div><div className="eyebrow">{id ? 'Editing' : 'New'}</div><h1 style={{ margin: 0 }}>{id ? <>Edit <em>resource</em></> : <>Create a <em>resource</em></>}</h1></div>
+        <div><h1 style={{ margin: 0 }}>{id ? <>Edit <em>resource</em></> : <>Create a <em>resource</em></>}</h1></div>
         <button className="btn primary" onClick={save} disabled={busy}><Save /> {busy ? 'Saving…' : visibility === 'public' ? 'Save & submit' : 'Save'}</button>
       </div>
 
@@ -188,7 +188,7 @@ export default function Editor() {
       </div>
 
       <div className="card stack">
-        <label className="field">Title<input className="input" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Quadratic equations — every method explained" /></label>
+        <label className="field">Title<input className="input" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Quadratic equations, every method explained" /></label>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           <label className="field">Subject<select className="input" value={subject} onChange={e => setSubject(e.target.value)}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select></label>
           <label className="field">Type<select className="input" value={kind} onChange={e => setKind(e.target.value as ResourceKind)}>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -201,8 +201,8 @@ export default function Editor() {
         <label className="field">Short summary<textarea className="input" rows={2} maxLength={500} value={summary} onChange={e => setSummary(e.target.value)} placeholder="One or two sentences students see first." /></label>
         {books.length > 0 && (
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-            <label className="field">Book<select className="input" value={bookId} onChange={e => { setBookId(e.target.value); setUnitId('') }}><option value="">— none —</option>{books.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
-            <label className="field">Unit<select className="input" value={unitId} disabled={!bookId} onChange={e => setUnitId(e.target.value)}><option value="">— none —</option>{units.map(u => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
+            <label className="field">Book<select className="input" value={bookId} onChange={e => { setBookId(e.target.value); setUnitId('') }}><option value="">No book</option>{books.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
+            <label className="field">Unit<select className="input" value={unitId} disabled={!bookId} onChange={e => setUnitId(e.target.value)}><option value="">No unit</option>{units.map(u => <option key={u.id} value={u.id}>{u.title}</option>)}</select></label>
           </div>
         )}
       </div>
@@ -275,12 +275,12 @@ export default function Editor() {
           <div key={i} className="editor-item">
             <div className="row between"><b>Card {i + 1}</b><button className="btn ghost sm" onClick={() => setCards(x => x.filter((_, k) => k !== i))}><Trash2 /></button></div>
             <div className="grid cols-2" style={{ gap: 8 }}>
-              <textarea className="input" rows={2} placeholder="Front — term or question" value={c.front} onChange={e => updC(i, { front: e.target.value })} />
-              <textarea className="input" rows={2} placeholder="Back — definition or answer" value={c.back} onChange={e => updC(i, { back: e.target.value })} />
+              <textarea className="input" rows={2} placeholder="Front: a term or question" value={c.front} onChange={e => updC(i, { front: e.target.value })} />
+              <textarea className="input" rows={2} placeholder="Back: the definition or answer" value={c.back} onChange={e => updC(i, { back: e.target.value })} />
             </div>
           </div>
         ))}
-        {cards.length === 0 && <div className="faint">Flashcards use spaced repetition — they come back right before you'd forget them.</div>}
+        {cards.length === 0 && <div className="faint">Flashcards use spaced repetition so they come back right before you'd forget them.</div>}
       </div>
 
       <div className="card stack">
