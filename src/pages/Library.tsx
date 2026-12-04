@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import Notebook from './Notebook'
 import { Plus, Library as LibIcon, BookOpen, BookMarked } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
 import { fetchResources, RES_SELECT } from '../lib/api'
@@ -15,7 +16,9 @@ export default function Library() {
   const { profile } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
-  const [tab, setTab] = useState<'res' | 'books' | 'saved'>('res')
+  const [sp, setSp] = useSearchParams()
+  const tab = (['res', 'books', 'saved', 'notes'].includes(sp.get('tab') ?? '') ? sp.get('tab') : 'res') as 'res' | 'books' | 'saved' | 'notes'
+  const setTab = (t: string) => setSp(t === 'res' ? {} : { tab: t })
   const [filter, setFilter] = useState<'all' | 'private' | 'pending' | 'approved' | 'rejected'>('all')
   const [items, setItems] = useState<Resource[] | null>(null)
   const [saved, setSaved] = useState<Resource[]>([])
@@ -50,6 +53,7 @@ export default function Library() {
         <button className={tab === 'res' ? 'on' : ''} onClick={() => setTab('res')}>Resources ({items?.length ?? 0})</button>
         <button className={tab === 'books' ? 'on' : ''} onClick={() => setTab('books')}>Books & units ({books.length})</button>
         <button className={tab === 'saved' ? 'on' : ''} onClick={() => setTab('saved')}>Saved ({saved.length})</button>
+        <button className={tab === 'notes' ? 'on' : ''} onClick={() => setTab('notes')}>Notes</button>
       </div>
 
       {tab === 'res' && <>
@@ -85,6 +89,7 @@ export default function Library() {
           ))}</div>}
       </>}
 
+      {tab === 'notes' && <Notebook embedded />}
       {tab === 'saved' && (saved.length === 0 ? <div className="empty"><BookMarked /><div>Save resources from Discover to find them here.</div></div>
         : <div className="grid cols-3">{saved.map(r => <ResourceCard key={r.id} r={r} />)}</div>)}
     </>

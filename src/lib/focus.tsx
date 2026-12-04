@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from './auth'
-import { logStudy } from './studylog'
+import { useGame } from './gamectx'
 
 type Phase = 'work' | 'break'
 type Focus = { on: boolean; phase: Phase; endsAt: number; total: number; start: (min?: number) => void; stop: () => void; skip: () => void }
@@ -23,6 +23,7 @@ function chime() {
 
 export function FocusProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth()
+  const { track } = useGame()
   const [state, setState] = useState<{ on: boolean; phase: Phase; endsAt: number; total: number }>(() => {
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s?.on && s.endsAt > Date.now()) return s } catch { /* ignore */ }
     return { on: false, phase: 'work', endsAt: 0, total: 0 }
@@ -46,13 +47,13 @@ export function FocusProvider({ children }: { children: ReactNode }) {
       const s = ref.current
       if (Date.now() < s.endsAt) return
       chime()
-      if (s.phase === 'work' && profile) logStudy(profile.id, 'focus', Math.round(s.total / 60000))
+      if (s.phase === 'work' && profile) track('focus', Math.round(s.total / 60000), { label: 'Focus session done' })
       setState(s.phase === 'work'
         ? { on: true, phase: 'break', endsAt: Date.now() + 5 * 60000, total: 5 * 60000 }
         : { on: true, phase: 'work', endsAt: Date.now() + 25 * 60000, total: 25 * 60000 })
     }, 1000)
     return () => clearInterval(t)
-  }, [state.on, profile])
+  }, [state.on, profile, track])
 
   return <Ctx.Provider value={{ ...state, start, stop, skip }}>{children}</Ctx.Provider>
 }

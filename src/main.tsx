@@ -9,6 +9,7 @@ import { ToastProvider } from './components/Toast'
 
 import { applyMode, watchSystemMode } from './lib/modes'
 import { FocusProvider } from './lib/focus'
+import { GameProvider } from './lib/gamectx'
 
 applyMode()
 watchSystemMode()
@@ -18,9 +19,11 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={BASE.replace(/\/$/, '')}>
       <ToastProvider>
         <AuthProvider>
-          <FocusProvider>
-            <App />
-          </FocusProvider>
+          <GameProvider>
+            <FocusProvider>
+              <App />
+            </FocusProvider>
+          </GameProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

@@ -21,6 +21,8 @@ const Owner = lazy(() => import('./pages/Owner'))
 const Revise = lazy(() => import('./pages/Revise'))
 const BookPage = lazy(() => import('./pages/Book'))
 const About = lazy(() => import('./pages/About'))
+const Notebook = lazy(() => import('./pages/Notebook'))
+const NotePage = lazy(() => import('./pages/NotePage'))
 const Privacy = lazy(() => import('./pages/Legal').then(m => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Legal').then(m => ({ default: m.Terms })))
 const GoPlus = lazy(() => import('./pages/GoPlus'))
@@ -75,6 +77,8 @@ export default function App() {
           <Route path="u/:id" element={<ProfilePage />} />
           <Route path="book/:id" element={<BookPage />} />
           <Route path="revise" element={<Revise />} />
+          <Route path="notes" element={<Notebook />} />
+          <Route path="notes/:id" element={<NotePage />} />
           <Route path="support" element={<Support />} />
           <Route path="goplus" element={<GoPlus />} />
           <Route path="about" element={<About />} />

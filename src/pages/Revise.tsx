@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { logStudy } from '../lib/studylog'
+import { useGame } from '../lib/gamectx'
 import { Sparkles, Layers, PenLine } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -11,6 +11,7 @@ import { Quiz, type QuizResult } from '../components/Quiz'
 
 export default function Revise() {
   const { profile } = useAuth()
+  const { track } = useGame()
   const [cards, setCards] = useState<Flashcard[] | null>(null)
   const [prog, setProg] = useState<Record<string, Progress>>({})
   const [missed, setMissed] = useState<Question[] | null>(null)
@@ -67,7 +68,7 @@ export default function Revise() {
       return { user_id: profile.id, resource_id: rid, score: list.filter(q => !res.wrong.includes(q.id)).length, total: list.length, missed: m, confident_wrong: cw, mode: 'mix', seconds: null }
     })
     if (rows.length) await supabase.from('edu_attempts').insert(rows)
-    logStudy(profile.id, 'quiz', res.total)
+    track('quiz', res.total, { label: 'Revision Mix' })
   }
 
   return (

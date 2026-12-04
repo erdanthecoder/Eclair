@@ -4,7 +4,7 @@ import type { Flashcard } from '../lib/types'
 import { schedule, type Grade, type Progress } from '../lib/srs'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { logStudy } from '../lib/studylog'
+import { useGame } from '../lib/gamectx'
 import { confetti, haptic, shuffle } from '../lib/fx'
 import { Markdown } from './Markdown'
 
@@ -17,8 +17,10 @@ function human(days: number) {
 const LABELS: [Grade, string, string][] = [[0, 'Again', 'danger'], [1, 'Hard', ''], [2, 'Good', ''], [3, 'Easy', 'primary']]
 const SWIPE_HINT = 'scientio-swipe-hint'
 
-export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard[]; progress?: Record<string, Progress>; subject?: string | null }) {
+export function Flashcards({ cards, progress = {}, subject, resourceId }: { cards: Flashcard[]; progress?: Record<string, Progress>; subject?: string | null; resourceId?: string }) {
   const { profile } = useAuth()
+  const { track } = useGame()
+  const trackRef = useRef(track); trackRef.current = track
   const [reverse, setReverse] = useState(false)
   const [deck, setDeck] = useState<Flashcard[]>(cards)
   const [queue, setQueue] = useState<Flashcard[]>(cards)
@@ -32,7 +34,8 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
   const prog = useRef<Record<string, Progress>>({ ...progress })
   const start = useRef<{ x: number; y: number } | null>(null)
 
-  useEffect(() => () => { if (profile && pending.current) logStudy(profile.id, 'cards', pending.current, subject) }, [profile, subject])
+  // award XP in batches (and for any reviews left when the learner leaves)
+  useEffect(() => () => { if (pending.current) trackRef.current('cards', pending.current, { subject, resourceId }) }, [subject, resourceId])
 
   const c = queue[0]
   const reviewed = tally[0] + tally[1] + tally[2] + tally[3]
@@ -52,7 +55,10 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
       setQueue(q => {
         const rest = q.slice(1)
         if (g === 0) return [...rest.slice(0, 3), c, ...rest.slice(3)]   // "Again" comes back after a few cards
-        if (rest.length === 0) setTimeout(() => confetti({ count: 90 }), 120)
+        if (rest.length === 0) {
+          setTimeout(() => confetti({ count: 90 }), 120)
+          if (pending.current) { const n = pending.current; pending.current = 0; setTimeout(() => track('cards', n, { subject, resourceId, label: 'Deck complete' }), 400) }
+        }
         return rest
       })
       setFlipped(false); setExit(''); setDrag({ x: 0, y: 0, on: false })
@@ -60,7 +66,7 @@ export function Flashcards({ cards, progress = {}, subject }: { cards: Flashcard
     pending.current++
     if (profile) {
       await supabase.from('edu_card_progress').upsert({ user_id: profile.id, card_id: c.id, ...s })
-      if (pending.current >= 10) { logStudy(profile.id, 'cards', pending.current, subject); pending.current = 0 }
+      if (pending.current >= 10) { track('cards', pending.current, { subject, resourceId, label: `${pending.current} cards reviewed` }); pending.current = 0 }
     }
   }
 
