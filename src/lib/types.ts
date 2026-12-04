@@ -14,6 +14,11 @@ export type Profile = {
   teacher_verified: boolean
   creator_verified: boolean
   created_at: string
+  role: 'student' | 'teacher' | 'staff' | 'parent' | 'other' | null
+  age_band: 'under13' | '13-15' | '16-17' | '18+' | null
+  year_group: string | null
+  country: string | null
+  about_done_at: string | null
 }
 
 export type ResourceKind = 'guide' | 'formulas' | 'notes' | 'presentation' | 'document' | 'revision'

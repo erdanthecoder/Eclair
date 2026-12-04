@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { QuickzyButton } from '../components/QuickzyButton'
+import { AiGame } from '../components/AiGame'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Bookmark, BookmarkCheck, Pencil, Trash2, Download, FileText, Star, BookOpen, Layers, PenLine, Paperclip, NotebookPen, Check, ArrowRight, Highlighter } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Pencil, Trash2, Download, FileText, Star, BookOpen, Layers, PenLine, Paperclip, NotebookPen, Check, ArrowRight, Highlighter, Wand2 } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
 import { RES_SELECT } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -50,6 +51,7 @@ export default function ResourceView() {
   const { mastery, track } = useGame()
   const [r, setR] = useState<Resource | null | undefined>(undefined)
   const [qs, setQs] = useState<Question[]>([])
+  const [aiGame, setAiGame] = useState(false)
   const [cards, setCards] = useState<Flashcard[]>([])
   const [saved, setSaved] = useState(false)
   const [hasNote, setHasNote] = useState(false)
@@ -266,8 +268,10 @@ export default function ResourceView() {
         {r.files.length > 0 && <button role="tab" aria-selected={mode === 'files'} className={mode === 'files' ? 'on' : ''} onClick={() => setMode('files')}><Paperclip /> Files <span className="tab-n">{r.files.length}</span></button>}
         <span className="res-tabs-gap" />
         <QuickzyButton small title={r.title} subject={r.subject} id={r.id} questions={qs} cards={cards.map(c => ({ term: c.front, def: c.back }))} />
+        {r.body?.trim() && <button className="btn sm qz-ai" onClick={() => setAiGame(true)}><Wand2 /> AI quiz game</button>}
       </nav>
 
+      {aiGame && <AiGame title={r.title} subject={r.subject} id={r.id} body={r.body} onClose={() => setAiGame(false)} />}
       <div className="res-body" style={{ maxWidth: mode === 'read' ? 1100 : 860 }}>
         {mode === 'read' && (r.body ? (
           <div className="reader">

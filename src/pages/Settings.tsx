@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { User, ShieldCheck, BadgeCheck, Zap, Palette, LogOut, Upload, KeyRound, Smartphone, Trash2, Check } from 'lucide-react'
 import type { Factor } from '@supabase/supabase-js'
 import { supabase, errMsg, publicUrl, safeName } from '../lib/supabase'
@@ -33,7 +33,7 @@ export default function Settings() {
           <button onClick={() => supabase.auth.signOut()} style={{ color: 'var(--danger)' }}><LogOut /> Sign out</button>
         </nav>
         <div className="stack page-in" key={tab}>
-          {tab === 'profile' && <ProfileSettings />}
+          {tab === 'profile' && <><AboutCard /><ProfileSettings /></>}
           {tab === 'security' && <SecuritySettings />}
           {tab === 'badges' && <BadgeSettings />}
           {tab === 'goplus' && <GoPlus />}
@@ -308,6 +308,25 @@ function Passkeys() {
       {passkeysSupported()
         ? <button className="btn primary" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={add}><Fingerprint /> {busy ? 'Waiting for your device' : 'Add a passkey on this device'}</button>
         : <p className="faint" style={{ margin: 0 }}>This browser cannot make passkeys. Try Chrome, Safari or Edge.</p>}
+    </div>
+  )
+}
+
+const ROLE_LABEL = { student: 'Student', teacher: 'Teacher', staff: 'School staff', parent: 'Parent or carer', other: 'Something else' } as const
+const AGE_LABEL = { under13: '12 or under', '13-15': '13 to 15', '16-17': '16 or 17', '18+': '18 or over' } as const
+function AboutCard() {
+  const { profile } = useAuth()
+  if (!profile?.about_done_at) return null
+  const rows: [string, string][] = [
+    ['I am', profile.role ? ROLE_LABEL[profile.role] : ''], ['Age', profile.age_band ? AGE_LABEL[profile.age_band] : ''],
+    ...(profile.year_group ? [['Year', profile.year_group] as [string, string]] : []),
+    ...(profile.country ? [['Country', profile.country] as [string, string]] : []),
+  ]
+  return (
+    <div className="card stack">
+      <div className="row between wrap"><h2 style={{ margin: 0 }}>About you</h2><span className="chip">Locked</span></div>
+      <dl className="about-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p className="faint" style={{ margin: 0 }}>Something wrong? <Link to="/support">Ask Scientio support</Link> to change it.</p>
     </div>
   )
 }

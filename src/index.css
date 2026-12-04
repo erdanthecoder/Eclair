@@ -1431,3 +1431,46 @@ table.seats tr.off td { opacity: .55; }
 
 .code-input::placeholder, .card-code::placeholder { text-transform: none; letter-spacing: .04em; font-weight: 500; }
 .org-explain .vschool { font-size: .9rem; padding: 6px 14px 6px 7px; }
+
+/* ===== About you (age and role) ===== */
+.about { position: fixed; inset: 0; z-index: 160; background: var(--bg); overflow: auto; display: grid; place-items: center; padding: 16px; }
+.about-card { width: 100%; max-width: 600px; padding: clamp(20px, 4vw, 34px); border-radius: 24px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 30px 60px -30px rgba(20, 32, 74, .3); }
+.about-top { display: flex; align-items: center; gap: 14px; }
+.about-top .faint { font-size: .82rem; white-space: nowrap; }
+.about-progress { flex: 1; display: flex; gap: 5px; }
+.about-progress i { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-2); transition: background .3s; }
+.about-progress i.done { background: var(--primary); }
+.about-progress i.on { background: #d9a53a; }
+.about-body { min-height: 320px; padding-top: 8px; animation: aboutIn .35s var(--ease); }
+@keyframes aboutIn { from { opacity: 0; transform: translateY(8px); } }
+.about-body h1 { font-size: clamp(1.6rem, 4.5vw, 2.2rem); margin: 22px 0 6px; }
+.about-body > .muted { margin: 0 0 18px; }
+.about-roles { display: grid; gap: 8px; }
+.about-opt { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); text-align: left; font: inherit; color: var(--text); cursor: pointer; transition: border-color .2s, background .2s; }
+.about-opt:hover { border-color: var(--border-strong); }
+.about-opt.on { border-color: var(--primary); background: var(--primary-soft); }
+.about-opt > svg:first-child { width: 22px; height: 22px; color: var(--primary); flex: none; }
+.about-opt span { display: flex; flex-direction: column; flex: 1; }
+.about-opt small { color: var(--text-2); font-size: .84rem; }
+.about-tick { width: 20px; height: 20px; color: var(--primary); }
+.about-ages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.about-age { padding: 20px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); font: 700 1.05rem var(--font-display); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s; }
+.about-age:hover { border-color: var(--border-strong); }
+.about-age.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.about-warn { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--text); font-size: .92rem; }
+.about-warn svg { flex: none; margin-top: 2px; color: var(--warn); }
+.about-years { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.about-chip { padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); font: 600 .9rem var(--font-body); color: var(--text-2); cursor: pointer; }
+.about-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.about-input { font-size: 1.15rem; padding: 14px 16px; border-radius: 14px; }
+.about-lock { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: .84rem; }
+.about-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+.about-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; }
+.about-dl div { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.about-dl dt { font-size: .76rem; color: var(--text-3); font-weight: 650; }
+.about-dl dd { margin: 2px 0 0; font-weight: 650; }
+.org-locked .org-ico { background: var(--surface-2); color: var(--text-3); }
+.aigame-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.aigame-list li span { display: block; font-size: .86rem; }
+@media (max-width: 640px) { .res-tabs-gap { display: none; } }
+.about-age.on, .about-opt.on { box-shadow: 0 0 0 1.5px var(--primary); }

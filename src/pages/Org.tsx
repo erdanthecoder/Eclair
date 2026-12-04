@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import {
   School, KeyRound, Plus, Users, BookOpen, Trophy, Printer, IdCard, Settings2, ArrowLeft, Copy, RefreshCw,
-  CalendarClock, Check, Trash2, Clock, ChevronRight, LogOut, BadgeCheck, Power,
+  CalendarClock, Check, Trash2, Clock, ChevronRight, LogOut, BadgeCheck, Power, Lock,
 } from 'lucide-react'
 import { supabase, errMsg } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -59,6 +59,8 @@ export default function OrgPage() {
 
 function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: string) => void; onBack: () => void }) {
   const toast = useToast()
+  const { profile } = useAuth()
+  const canRun = !!profile && (profile.is_owner || ((profile.role === 'teacher' || profile.role === 'staff') && profile.age_band === '18+'))
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState<'' | 'join' | 'make'>('')
   const [f, setF] = useState({ name: '', city: '', country: '' })
@@ -94,6 +96,13 @@ function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: 
           <button className="btn primary" disabled={busy !== '' || code.replace(/-/g, '').length < 6}>{busy === 'join' ? 'Joining' : 'Join'}</button>
           <p className="faint" style={{ margin: 0, fontSize: '.84rem' }}>Got a printed card with a 10 letter code? Sign out and choose <b>School card</b> on the sign-in page instead.</p>
         </form>
+        {!canRun ? (
+          <div className="card stack org-locked">
+            <div className="row" style={{ gap: 10 }}><span className="org-ico"><Lock /></span><div><h2 style={{ margin: 0 }}>Set up a school</h2><span className="faint">For teachers and school staff</span></div></div>
+            <p className="muted" style={{ margin: 0 }}>Only teachers and school staff aged 18 or over can set up a school on Scientio. {profile?.role === 'student' ? 'As a student, join your school with the code your teacher gives you.' : 'Ask your school for a code to join instead.'}</p>
+            <p className="faint" style={{ margin: 0, fontSize: '.84rem' }}>Is your age or role wrong? <Link to="/support">Ask Scientio to change it</Link>.</p>
+          </div>
+        ) : (
         <form className="card stack" onSubmit={make}>
           <div className="row" style={{ gap: 10 }}><span className="org-ico"><School /></span><div><h2 style={{ margin: 0 }}>Set up a school</h2><span className="faint">For teachers and school staff</span></div></div>
           <label className="fld"><span>School name</span><input className="input" required minLength={3} maxLength={80} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Riverside Academy" /></label>
@@ -103,6 +112,7 @@ function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: 
           </div>
           <button className="btn" disabled={busy !== ''}>{busy === 'make' ? 'Setting up' : 'Set up school'}</button>
         </form>
+        )}
       </div>
       <div className="org-explain">
         <div className="org-explain-badge"><VerifiedSchool /></div>

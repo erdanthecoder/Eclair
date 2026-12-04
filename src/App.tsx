@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { WelcomeSplash } from './components/WelcomeSplash'
 import { Onboarding, ONBOARD_KEY } from './components/Onboarding'
+import { AboutYou } from './components/AboutYou'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth'
 import { Layout } from './components/Layout'
@@ -63,6 +64,8 @@ export default function App() {
       {error ? <><h2>Can't open your account</h2><p className="muted">{error}</p></> : <div className="spinner" style={{ margin: 'auto' }} />}
     </div></div>
   )
+  // everyone except the founder answers who they are and how old they are, once
+  if (!profile.is_owner && !profile.about_done_at) return <AboutYou />
   if (!onboarded && !profile.curriculum) return <Onboarding onDone={() => setOnboarded(true)} />
   return (
     <Suspense fallback={<Loading />}>
