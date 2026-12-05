@@ -84,7 +84,7 @@ function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: 
     <div className="org-start stack" style={{ gap: 22 }}>
       {hasOrgs && <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={onBack}><ArrowLeft /> Back</button>}
       <div>
-        <h1>Your school on Scientio</h1>
+        <h1>Your school on Éclair</h1>
         <p className="muted" style={{ maxWidth: 620 }}>Join your school or class with the code your teacher gave you. Teachers set work, see how the class is doing and can print sign-in cards for students without an email.</p>
       </div>
       <div className="org-start-grid">
@@ -99,8 +99,8 @@ function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: 
         {!canRun ? (
           <div className="card stack org-locked">
             <div className="row" style={{ gap: 10 }}><span className="org-ico"><Lock /></span><div><h2 style={{ margin: 0 }}>Set up a school</h2><span className="faint">For teachers and school staff</span></div></div>
-            <p className="muted" style={{ margin: 0 }}>Only teachers and school staff aged 18 or over can set up a school on Scientio. {profile?.role === 'student' ? 'As a student, join your school with the code your teacher gives you.' : 'Ask your school for a code to join instead.'}</p>
-            <p className="faint" style={{ margin: 0, fontSize: '.84rem' }}>Is your age or role wrong? <Link to="/support">Ask Scientio to change it</Link>.</p>
+            <p className="muted" style={{ margin: 0 }}>Only teachers and school staff aged 18 or over can set up a school on Éclair. {profile?.role === 'student' ? 'As a student, join your school with the code your teacher gives you.' : 'Ask your school for a code to join instead.'}</p>
+            <p className="faint" style={{ margin: 0, fontSize: '.84rem' }}>Is your age or role wrong? <Link to="/support">Ask Éclair to change it</Link>.</p>
           </div>
         ) : (
         <form className="card stack" onSubmit={make}>
@@ -116,7 +116,7 @@ function OrgStart({ hasOrgs, onDone, onBack }: { hasOrgs: boolean; onDone: (id: 
       </div>
       <div className="org-explain">
         <div className="org-explain-badge"><VerifiedSchool /></div>
-        <p>Scientio checks every school before it gets this badge. Students can trust that the teachers and work in a verified school are real. Teachers are checked too before they can set work.</p>
+        <p>Éclair checks every school before it gets this badge. Students can trust that the teachers and work in a verified school are real. Teachers are checked too before they can set work.</p>
       </div>
     </div>
   )
@@ -152,7 +152,7 @@ function OrgView({ mine, onChanged, onAdd }: { mine: MyOrg; onChanged: () => voi
   const teachers = members.filter(m => m.role !== 'student').length
 
   async function ask() {
-    try { await requestVerify(org!.id); toast('Sent. Scientio will check your school and add the badge.'); reload(); onChanged() } catch (e) { toast(errMsg(e), 'error') }
+    try { await requestVerify(org!.id); toast('Sent. Éclair will check your school and add the badge.'); reload(); onChanged() } catch (e) { toast(errMsg(e), 'error') }
   }
   async function verify(v: boolean) {
     try { await verifyOrg(org!.id, v); toast(v ? 'Verified school badge given' : 'Badge removed'); reload(); onChanged() } catch (e) { toast(errMsg(e), 'error') }
@@ -179,12 +179,12 @@ function OrgView({ mine, onChanged, onAdd }: { mine: MyOrg; onChanged: () => voi
           </div>
           <div className="org-meta">
             <span>{[org.city, org.country].filter(Boolean).join(', ') || 'School'}, {students} student{students === 1 ? '' : 's'} and {teachers} staff</span>
-            <span className="chip">{mine.visitor ? 'Viewing as Scientio' : ROLE_NAME[mine.role]}</span>
+            <span className="chip">{mine.visitor ? 'Viewing as Éclair' : ROLE_NAME[mine.role]}</span>
           </div>
           {!org.verified && (
             <div className="org-unverified">
               <Clock size={15} />
-              {org.verify_requested_at ? 'Waiting for Scientio to check this school.' : 'Not verified yet.'}
+              {org.verify_requested_at ? 'Waiting for Éclair to check this school.' : 'Not verified yet.'}
               {admin && !org.verify_requested_at && mine.role === 'admin' && <button className="btn sm" onClick={ask}><BadgeCheck /> Ask for the Verified school badge</button>}
             </div>
           )}
@@ -240,7 +240,7 @@ function Overview({ org, role, staff, classes, members }: { org: OrgT; role: Rol
         {staff && !profile?.teacher_verified && !profile?.is_owner && (
           <section className="card org-note">
             <BadgeCheck color="var(--blue-check)" />
-            <div><b>Get checked as a teacher</b><p className="muted" style={{ margin: '2px 0 8px' }}>Scientio checks every teacher before they can give work to students. It usually takes a day.</p>
+            <div><b>Get checked as a teacher</b><p className="muted" style={{ margin: '2px 0 8px' }}>Éclair checks every teacher before they can give work to students. It usually takes a day.</p>
               <Link to="/settings?tab=badges" className="btn sm">Ask for a check</Link></div>
           </section>
         )}
@@ -453,7 +453,7 @@ function ClassPanel({ org, k, staff, members, onBack }: { org: OrgT; k: Klass; s
                 </>}
               </form>
             ) : (
-              <div className="card org-note"><BadgeCheck color="var(--blue-check)" /><div><b>Waiting for your teacher check</b><p className="muted" style={{ margin: '2px 0 8px' }}>Once Scientio has checked you, you can give your resources to this class.</p><Link to="/settings?tab=badges" className="btn sm">Ask for a check</Link></div></div>
+              <div className="card org-note"><BadgeCheck color="var(--blue-check)" /><div><b>Waiting for your teacher check</b><p className="muted" style={{ margin: '2px 0 8px' }}>Once Éclair has checked you, you can give your resources to this class.</p><Link to="/settings?tab=badges" className="btn sm">Ask for a check</Link></div></div>
             )
           )}
           <section className="card stack">

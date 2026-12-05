@@ -66,7 +66,7 @@ function DemoQuestion() {
       {done && (
         <div className={`ld-q-res ${picked === 1 ? 'ok' : 'bad'}`}>
           <p>{picked === 1
-            ? conf === 'Guessing' ? 'Right, but you guessed. Scientio counts that as not learned yet and asks you again in a couple of days.' : 'Right. That goes towards your Biology score.'
+            ? conf === 'Guessing' ? 'Right, but you guessed. Éclair counts that as not learned yet and asks you again in a couple of days.' : 'Right. That goes towards your Biology score.'
             : conf === 'Sure' ? 'Wrong, and you were sure. That is the most useful thing to find out before an exam, so it goes to the top of tomorrow\'s list.' : 'Not quite. It is the gas we breathe out: carbon dioxide. It goes into your Revision Mix.'}</p>
           <button className="btn sm ghost" onClick={() => { setPicked(null); setConf(null) }}><RotateCcw /> Again</button>
         </div>
@@ -126,7 +126,7 @@ export default function Landing() {
       <section className="ld-hero">
         <div className="ld-hero-text">
           <h1>Know exactly what to revise tonight.</h1>
-          <p>Scientio looks at your quiz results, flashcards and notes, and turns them into a short list for today. Do the list, tick it off, and watch your subjects go up.</p>
+          <p>Éclair looks at your quiz results, flashcards and notes, and turns them into a short list for today. Do the list, tick it off, and watch your subjects go up.</p>
           <div className="ld-cta">
             <Link to="/signin?mode=signup" className="btn primary lg">Create a free account <ArrowRight /></Link>
             <Link to="/signin" className="btn lg ghost">I have an account</Link>
@@ -139,7 +139,7 @@ export default function Landing() {
       <section className="ld-sec ld-split">
         <div>
           <h2>It asks how sure you are.</h2>
-          <p>Getting a question right by guessing is not the same as knowing it. Being sure and still wrong is worse. Scientio asks after every answer, and plans around it.</p>
+          <p>Getting a question right by guessing is not the same as knowing it. Being sure and still wrong is worse. Éclair asks after every answer, and plans around it.</p>
         </div>
         <DemoQuestion />
       </section>
@@ -163,7 +163,7 @@ export default function Landing() {
         <NotesDemo />
         <div>
           <h2>Your notes turn into flashcards.</h2>
-          <p>Write a word, a colon and what it means. Scientio makes the cards and a quiz from them. Try changing the notes yourself.</p>
+          <p>Write a word, a colon and what it means. Éclair makes the cards and a quiz from them. Try changing the notes yourself.</p>
           <p className="ld-small">On a computer with Chrome, a free AI on your own device can also read messier notes. Nothing is sent anywhere.</p>
         </div>
       </section>

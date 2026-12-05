@@ -58,7 +58,7 @@ function human(e: unknown): { t: string; action?: 'signin' | 'resend' | 'reset' 
   if (/already registered|already exists/i.test(m)) return { t: 'There is already an account with this email.', action: 'signin' }
   if (/email not confirmed/i.test(m)) return { t: 'You still need to confirm your email. The link is in your inbox (check spam too).', action: 'resend' }
   if (/rate limit|too many/i.test(m)) return { t: 'Too many tries in a short time. Wait a minute and try again.' }
-  if (/network|fetch/i.test(m)) return { t: "Can't reach Scientio. Check your internet connection." }
+  if (/network|fetch/i.test(m)) return { t: "Can't reach Éclair. Check your internet connection." }
   if (/unauthorized-domain/.test(m)) return { t: "Google sign-in isn't allowed on this web address yet. Use scientio.web.app." }
   return { t: m }
 }
@@ -79,7 +79,7 @@ function StudentCard({ name, email, mode, last }: { name: string; email: string;
     <div className={`idcard ${shownName ? 'has-name' : ''}`} aria-hidden>
       <div className="idcard-top">
         <Logo size={26} />
-        <span>Scientio</span>
+        <span>Éclair</span>
         <small>Student card</small>
       </div>
       <div className="idcard-body">

@@ -44,6 +44,7 @@ export default function Home() {
   const [exams, setExams] = useState<Exam[]>([])
   const [log, setLog] = useState<Log[]>([])
   const [due, setDue] = useState(0)
+  const [allBadges, setAllBadges] = useState(false)
   const [res, setRes] = useState<Res[]>([])
   const [noted, setNoted] = useState<Set<string>>(new Set())
   const [ticked, setTicked] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(manualKey()) || '[]') } catch { return [] } })
@@ -167,6 +168,12 @@ export default function Home() {
   const left = tasks.filter(t => !t.done).reduce((s, t) => s + t.xp, 0)
   const badges = achievementState(stats, act.streak)
   const earned = badges.filter(b => b.unlocked).length
+  const nextTask = tasks.find(t => !t.done)
+  const shownBadges = allBadges ? badges : [
+    ...badges.filter(b => b.unlocked),
+    ...badges.filter(b => !b.unlocked).sort((a, b) => b.current / b.goal - a.current / a.goal).slice(0, 3),
+  ]
+  const activeDays = act.cells.filter(c => c.level > 0).length
   const hour = new Date().getHours()
   const hello = hour < 5 ? 'Still up' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'
   const first = profile?.display_name.split(' ')[0]
@@ -183,6 +190,11 @@ export default function Home() {
               : `${doneCount} done, ${tasks.length - doneCount} to go. ${left} XP still on the table.`}
           </p>
         </div>
+        {nextTask && (
+          <button className="btn primary home-go" onClick={() => go(nextTask)}>
+            <span>Up next</span><b>{nextTask.title}</b><ChevronRight />
+          </button>
+        )}
       </header>
 
       <section className="player" aria-label="Your progress">
@@ -287,9 +299,10 @@ export default function Home() {
         </aside>
       </div>
 
-      {subjects.length > 0 && (
+      <div className="home-duo">
         <section className="home-section">
           <div className="side-head"><h2>Subjects</h2><span className="muted-sm">from your quiz results, fades if you stop practising</span></div>
+          {subjects.length === 0 ? <p className="side-empty">Do a quiz and your subjects show up here, strongest first.</p> : (
           <div className="subj-list">
             {subjects.slice(0, 8).map(s => (
               <Link key={s.subject} className="subj" viewTransition to={s.lastResource ? `/r/${s.lastResource.id}?mode=quiz` : `/discover?subject=${encodeURIComponent(s.subject)}`}>
@@ -299,31 +312,37 @@ export default function Home() {
               </Link>
             ))}
           </div>
+          )}
         </section>
-      )}
+      <section className="home-section">
+        <div className="side-head"><h2>Last 18 weeks</h2><Link to="/library" viewTransition className="muted-sm"><Library size={14} /> {act.weekMinutes} min this week</Link></div>
+        <div className="heat" aria-label="Study activity over the last 18 weeks">
+          {act.cells.map((c, i) => <i key={i} data-l={c.level} title={c.date.toDateString()} />)}
+        </div>
+        <div className="heat-foot">
+          <span>{activeDays === 0 ? 'Nothing yet. One quiz lights up a square.' : `You studied on ${activeDays} ${activeDays === 1 ? 'day' : 'days'}.`}</span>
+          <span className="heat-key">Less <i data-l="0" /><i data-l="1" /><i data-l="2" /><i data-l="3" /><i data-l="4" /> More</span>
+        </div>
+      </section>
+      </div>
 
       <section className="home-section">
-        <div className="side-head"><h2>Badges</h2><span className="muted-sm">{earned} of {badges.length} earned</span></div>
+        <div className="side-head"><h2>Badges</h2><button className="linkish" onClick={() => setAllBadges(v => !v)}>{allBadges ? 'Show fewer' : `${earned} of ${badges.length} earned, see all`}</button></div>
         <div className="badges">
-          {badges.map(b => {
+          {shownBadges.map(b => {
             const Icon = BADGE_ICON[b.id] ?? Award
             return (
               <div key={b.id} className={`badge-tile ${b.unlocked ? 'won' : ''}`} title={b.desc}>
                 <span className="bt-icon">{b.unlocked ? <Icon /> : <Lock />}</span>
                 <b>{b.title}</b>
                 <small>{b.unlocked ? b.desc : `${b.current} of ${b.goal}`}</small>
+                {!b.unlocked && <span className="bt-prog"><i style={{ width: `${Math.min(100, b.current / b.goal * 100)}%` }} /></span>}
               </div>
             )
           })}
         </div>
       </section>
 
-      <section className="home-section">
-        <div className="side-head"><h2>Last 18 weeks</h2><Link to="/library" viewTransition className="muted-sm"><Library size={14} /> {act.weekMinutes} min this week</Link></div>
-        <div className="heat" aria-label="Study activity over the last 18 weeks">
-          {act.cells.map((c, i) => <i key={i} data-l={c.level} title={c.date.toDateString()} />)}
-        </div>
-      </section>
     </div>
   )
 }

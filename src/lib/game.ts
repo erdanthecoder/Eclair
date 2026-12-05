@@ -1,4 +1,4 @@
-// Scientio game rules: XP → levels, and achievements. Pure functions, easy to reason about.
+// Éclair game rules: XP → levels, and achievements. Pure functions, easy to reason about.
 export type GameStats = {
   xp: number; today: number; quizzes: number; perfect: number; cards: number
   focus_min: number; notes: number; created: number; mastered_cards: number
