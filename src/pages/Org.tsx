@@ -677,7 +677,7 @@ function PrintCard({ seat, org, className, sample }: { seat: Seat; org: OrgT; cl
         </div>
         {qr ? <img className="pcard-qr" src={qr} alt="" /> : <span className="pcard-qr" />}
       </div>
-      <div className="pcard-foot">scientio.web.app <span>Scan or type the code on the sign-in page</span></div>
+      <div className="pcard-foot">tedqiqat.web.app <span>Scan or type the code on the sign-in page</span></div>
     </div>
   )
 }

@@ -59,7 +59,7 @@ function human(e: unknown): { t: string; action?: 'signin' | 'resend' | 'reset' 
   if (/email not confirmed/i.test(m)) return { t: 'You still need to confirm your email. The link is in your inbox (check spam too).', action: 'resend' }
   if (/rate limit|too many/i.test(m)) return { t: 'Too many tries in a short time. Wait a minute and try again.' }
   if (/network|fetch/i.test(m)) return { t: "Can't reach Tədqiqat. Check your internet connection." }
-  if (/unauthorized-domain/.test(m)) return { t: "Google sign-in isn't allowed on this web address yet. Use scientio.web.app." }
+  if (/unauthorized-domain/.test(m)) return { t: "Google sign-in isn't allowed on this web address yet. Use tedqiqat.web.app." }
   return { t: m }
 }
 

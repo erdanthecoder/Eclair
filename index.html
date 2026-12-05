@@ -5,9 +5,9 @@
     <script>
       // Work both on the custom domain and on github.io/EduResource/
       (function () {
-        // One main address (so you sign in once): send old addresses to scientio.web.app, keeping the page you asked for.
-        var main = 'scientio.web.app', h = location.hostname
-        if (h === 'scientio.vexr.dev' || h === 'erdanthecoder.github.io') {
+        // One main address (so you sign in once): send old addresses to tedqiqat.web.app, keeping the page you asked for.
+        var main = 'tedqiqat.web.app', h = location.hostname
+        if (h === 'scientio.web.app' || h === 'scientio.firebaseapp.com' || h === 'scientio.vexr.dev' || h === 'erdanthecoder.github.io' || h === 'edu-resource-seven.vercel.app') {
           location.replace('https://' + main + location.pathname.replace(/^\/EduResource/i, '') + location.search + location.hash); return
         }
         var b = /^\/EduResource(\/|$)/i.test(location.pathname) ? '/EduResource/' : '/'; var e = document.createElement('base'); e.href = b; document.head.appendChild(e)
@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <meta property="og:image" content="https://scientio.web.app/scientio-logo-512.png" />
+    <meta property="og:image" content="https://tedqiqat.web.app/scientio-logo-512.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Tədqiqat: verified study resources, quizzes, flashcards and revision that actually helps you understand." />
     <meta name="theme-color" content="#22336b" />

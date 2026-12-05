@@ -66,4 +66,4 @@ export const fmtCard = (c: string) => c.length === 10 ? `${c.slice(0, 5)}-${c.sl
 export const crest = (name: string) => name.split(/\s+/).filter(w => /^[A-Za-z]/.test(w) && !/^(of|the|and|for|de|la)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || name.slice(0, 2).toUpperCase()
 
 /** Where the printed QR code sends students. */
-export const cardLink = (code: string) => `https://scientio.web.app/signin?card=${code}`
+export const cardLink = (code: string) => `https://tedqiqat.web.app/signin?card=${code}`
