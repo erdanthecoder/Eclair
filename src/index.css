@@ -1501,3 +1501,4 @@ table.seats tr.off td { opacity: .55; }
   .player { grid-template-columns: 1fr 1fr; }
   .pl-level { grid-column: 1 / -1; }
 }
+.about-credit { color: var(--text-3); font-size: .78rem; text-align: center; margin: 8px 0 0; }
