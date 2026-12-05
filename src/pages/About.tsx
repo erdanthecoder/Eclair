@@ -1,7 +1,7 @@
+import Mascot from '../components/Mascot'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Heart, Lightbulb, Shield, Users, BadgeCheck, Zap, ChevronDown, ArrowRight } from 'lucide-react'
-import { BASE } from '../lib/base'
 import { useAuth } from '../lib/auth'
 
 const FAQ: [string, string][] = [
@@ -20,7 +20,7 @@ export default function About() {
   return (
     <div className="about">
       <section className="about-hero">
-        <img src={`${BASE}logo.png`} alt="Éclair, a snow leopard cub reading a book called Resources" className="about-owl" />
+        <Mascot size={260} say="Bonjour! I'm Éclair. Tap me." className="about-mascot" />
         <div>
           <div className="eyebrow">About us</div>
           <h1>Éclair means <em>a flash.</em></h1>

@@ -1,3 +1,4 @@
+import Mascot from '../components/Mascot'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, ChevronRight, Plus, Trash2, Flame, Layers, PenLine, BookOpen, NotebookPen, Timer, AlertTriangle, Compass, Target, Lock,
@@ -195,6 +196,7 @@ export default function Home() {
             <span>Up next</span><b>{nextTask.title}</b><ChevronRight />
           </button>
         )}
+        <Mascot size={112} className="home-mascot" say={tasks.length === 0 ? undefined : doneCount === tasks.length ? 'All done! Purr.' : doneCount === 0 ? "Let's start!" : `${tasks.length - doneCount} to go!`} />
       </header>
 
       <section className="player" aria-label="Your progress">

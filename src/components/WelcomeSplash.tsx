@@ -1,4 +1,4 @@
-import { BASE } from '../lib/base'
+import Mascot from './Mascot'
 import { useEffect, useState } from 'react'
 
 /** Short celebratory transition played right after signing in. */
@@ -18,7 +18,7 @@ export function WelcomeSplash({ name, onDone }: { name?: string; onDone: () => v
           <defs><linearGradient id="sl" x1="20" y1="110" x2="110" y2="40" gradientUnits="userSpaceOnUse"><stop stopColor="#ff4f6d" /><stop offset=".5" stopColor="#ff8a3d" /><stop offset="1" stopColor="#ffd36e" /></linearGradient></defs>
           <path d="M94.6 40.3 A40 40 0 1 1 50.3 28.4" stroke="url(#sl)" strokeWidth="8" strokeLinecap="round" fill="none" pathLength={1} />
         </svg>
-        <img className="splash-logo" src={`${BASE}logo.png`} alt="" width={96} height={96} />
+        <Mascot size={140} className="splash-mascot" />
         <h1 className="splash-title">Welcome{name ? <>, <em>{name}</em></> : <> to <em>Éclair</em></>}</h1>
         <p className="splash-sub">Building today's plan…</p>
       </div>

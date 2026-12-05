@@ -1501,3 +1501,45 @@ table.seats tr.off td { opacity: .55; }
   .player { grid-template-columns: 1fr 1fr; }
   .pl-level { grid-column: 1 / -1; }
 }
+
+/* ---------- Éclair the snow leopard ---------- */
+.mascot { position: relative; display: inline-flex; flex-direction: column; align-items: center; flex: none; }
+.mascot-btn { all: unset; cursor: pointer; display: block; line-height: 0; border-radius: 24px; -webkit-tap-highlight-color: transparent; }
+.mascot-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.mascot svg { display: block; overflow: visible; }
+.mascot .m-tail { transform-origin: 430px 500px; transform-box: view-box; animation: m-tail 3.2s ease-in-out infinite; }
+.mascot .m-body { transform-origin: 256px 380px; transform-box: view-box; animation: m-breathe 4s ease-in-out infinite; }
+.mascot .m-ear { transform-box: view-box; transition: transform .25s var(--spring, ease); }
+.mascot .m-ear-l { transform-origin: 150px 140px; } .mascot .m-ear-r { transform-origin: 362px 140px; }
+.mascot-btn:hover .m-ear-l { transform: rotate(-12deg); } .mascot-btn:hover .m-ear-r { transform: rotate(12deg); }
+.mascot .m-eye { transform-box: view-box; transition: transform .09s ease-in; }
+.mascot .m-blush { opacity: .7; transition: opacity .3s; }
+.mascot-btn:hover .m-blush { opacity: 1; }
+.mascot .m-bolt { transform-origin: 362px 430px; transform-box: view-box; }
+.mascot .m-paws { transform-box: view-box; }
+.mascot-btn.joy svg { animation: m-hop .55s var(--spring, ease) both; }
+.mascot-btn.joy .m-bolt { animation: m-flash .7s ease-out both; }
+.mascot-btn.joy .m-paws { animation: m-pat .5s ease-in-out 2; }
+.mascot-btn.joy .m-tail { animation: m-tail .35s ease-in-out 4, m-tail 3.2s 1.4s ease-in-out infinite; }
+.mascot-say { position: absolute; bottom: calc(100% - 6px); left: 50%; transform: translateX(-50%); background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 22px rgba(20, 30, 70, .14); padding: 7px 12px; border-radius: 12px; font-weight: 700; font-size: .85rem; white-space: nowrap; z-index: 2; animation: m-pop .35s var(--spring, ease) both; pointer-events: none; }
+.mascot-say::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--surface); }
+@keyframes m-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+@keyframes m-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, .992); } }
+@keyframes m-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.04, .97); } 70% { transform: translateY(2px) scale(.98, 1.02); } 100% { transform: none; } }
+@keyframes m-flash { 0% { transform: scale(1); filter: none; } 30% { transform: scale(1.35) rotate(-8deg); filter: drop-shadow(0 0 14px #FFD84A); } 100% { transform: scale(1); filter: none; } }
+@keyframes m-pat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes m-pop { from { opacity: 0; transform: translate(-50%, 6px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .mascot *, .mascot-btn.joy svg { animation: none !important; transition: none !important; } }
+.about-mascot { margin: 40px auto 0; }
+.home-head .home-go { margin-left: auto; }
+.home-mascot { margin-top: 30px; }
+.splash-mascot { animation: logoIn .9s var(--spring) both; }
+@media (max-width: 860px) {
+  .home-head { flex-wrap: nowrap; align-items: flex-start; }
+  .home-head > div:first-child { min-width: 0; }
+  .home-head .home-go { position: absolute; left: 0; right: 0; bottom: -64px; }
+  .home-head { position: relative; margin-bottom: 64px; }
+  .home-mascot { width: 84px !important; margin-top: 26px; }
+  .home-mascot svg { width: 84px; height: 84px; }
+  .about-mascot { width: 200px !important; margin-top: 30px; } .about-mascot svg { width: 200px; height: 200px; }
+}
