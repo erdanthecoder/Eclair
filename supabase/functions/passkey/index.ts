@@ -17,8 +17,9 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 const ORIGINS: Record<string, string> = {
   'https://scientio.web.app': 'scientio.web.app',
   'https://scientio.firebaseapp.com': 'scientio.firebaseapp.com',
-  'https://eclair-study.web.app': 'eclair-study.web.app',
-  'https://eclair-study.firebaseapp.com': 'eclair-study.firebaseapp.com',
+  'https://tedqiqat.web.app': 'tedqiqat.web.app',
+  'https://tedqiqat.firebaseapp.com': 'tedqiqat.firebaseapp.com',
+  'https://edu-resource-seven.vercel.app': 'edu-resource-seven.vercel.app',
   'https://erdanthecoder.github.io': 'erdanthecoder.github.io',
   'http://localhost:4173': 'localhost',
   'http://localhost:5173': 'localhost',
