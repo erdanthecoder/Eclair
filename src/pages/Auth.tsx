@@ -110,10 +110,11 @@ export default function AuthPage() {
   const [name, setName] = useState('')
   const [show, setShow] = useState(false)
   const [caps, setCaps] = useState(false)
-  const [busy, setBusy] = useState<'' | 'email' | 'google' | 'azure' | 'passkey' | 'card'>('')
+  const [busy, setBusy] = useState<'' | 'email' | 'google' | 'azure' | 'passkey' | 'card' | 'code'>('')
   const [card, setCard] = useState(() => fmtCode(sp.get('card') ?? ''))
   const [msg, setMsg] = useState<{ t: string; err?: boolean; action?: 'signin' | 'resend' | 'reset' } | null>(null)
   const [sent, setSent] = useState<null | 'confirm' | 'link' | 'reset'>(null)
+  const [code, setCode] = useState('')
   const [providers, setProviders] = useState<{ google: boolean; azure: boolean }>({ google: firebaseReady, azure: false })
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -192,6 +193,15 @@ export default function AuthPage() {
     setBusy('')
   }
 
+  async function useCode(e: FormEvent) {
+    e.preventDefault(); setMsg(null); setBusy('code')
+    const type = sent === 'confirm' ? 'signup' : sent === 'reset' ? 'recovery' : 'email'
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type })
+    setBusy('')
+    if (error) return setMsg({ t: /expired|invalid/i.test(error.message) ? 'That code is wrong or too old. Check the newest email, or send it again.' : human(error).t, err: true })
+    if (sent === 'reset') window.location.assign(`${APP_URL}settings?tab=security`)
+  }
+
   async function resend() {
     setBusy('email')
     const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: APP_URL } })
@@ -242,6 +252,14 @@ export default function AuthPage() {
                 {sent === 'link' && <>If <b>{email}</b> has an account, a sign-in link is on its way. Open it on this device.</>}
                 {sent === 'reset' && <>If <b>{email}</b> has an account, a link to set a new password is on its way.</>}
               </p>
+              <form className="code-box" onSubmit={useCode}>
+                <label htmlFor="email-code">Got a code in the email? Type it here instead.</label>
+                <div className="row" style={{ gap: 8 }}>
+                  <input id="email-code" className="input code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder="123456"
+                    value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
+                  <button className="btn primary" disabled={code.length < 6 || !!busy}>{busy === 'code' ? 'Checking' : 'Continue'}</button>
+                </div>
+              </form>
               <p className="faint">Nothing after a minute? Look in spam or promotions.</p>
               <div className="row wrap" style={{ gap: 8 }}>
                 {sent === 'confirm' && <button className="btn" onClick={resend} disabled={!!busy}>Send it again</button>}
