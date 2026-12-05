@@ -17,6 +17,8 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 const ORIGINS: Record<string, string> = {
   'https://scientio.web.app': 'scientio.web.app',
   'https://scientio.firebaseapp.com': 'scientio.firebaseapp.com',
+  'https://eclair-study.web.app': 'eclair-study.web.app',
+  'https://eclair-study.firebaseapp.com': 'eclair-study.firebaseapp.com',
   'https://erdanthecoder.github.io': 'erdanthecoder.github.io',
   'http://localhost:4173': 'localhost',
   'http://localhost:5173': 'localhost',
@@ -52,7 +54,7 @@ Deno.serve(async (req) => {
         const { data: mine } = await admin.from('edu_passkeys').select('credential_id, transports').eq('user_id', user.id).eq('rp_id', rpID)
         const { data: prof } = await admin.from('edu_profiles').select('display_name').eq('id', user.id).maybeSingle()
         const options = await generateRegistrationOptions({
-          rpName: 'Scientio', rpID,
+          rpName: 'Éclair', rpID,
           userName: user.email?.endsWith('.invalid') ? (prof?.display_name ?? 'Student') : (user.email ?? 'Student'),
           userDisplayName: prof?.display_name ?? '',
           userID: new TextEncoder().encode(user.id),
@@ -88,7 +90,7 @@ Deno.serve(async (req) => {
         if (!ch) return json({ error: 'That took too long. Try again.' }, 400)
         const credId = String(body.response?.id ?? '')
         const { data: pk } = await admin.from('edu_passkeys').select('*').eq('credential_id', credId).maybeSingle()
-        if (!pk || pk.rp_id !== rpID) return json({ error: 'This passkey is not saved on any Scientio account. Sign in another way, then add it in Settings.' }, 404)
+        if (!pk || pk.rp_id !== rpID) return json({ error: 'This passkey is not saved on any Éclair account. Sign in another way, then add it in Settings.' }, 404)
         const v = await verifyAuthenticationResponse({
           response: body.response, expectedChallenge: ch.challenge, expectedOrigin: origin, expectedRPID: rpID, requireUserVerification: false,
           credential: { id: pk.credential_id, publicKey: isoBase64URL.toBuffer(pk.public_key), counter: Number(pk.counter), transports: pk.transports ?? undefined },
