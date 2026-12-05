@@ -20,7 +20,7 @@ export default function About() {
   return (
     <div className="about">
       <section className="about-hero">
-        <img src={`${BASE}logo.png`} alt="Éclair, a white polar bear cub reading an open book called Resources" className="about-owl" />
+        <img src={`${BASE}logo.png`} alt="Éclair, a snow leopard cub reading a book called Resources" className="about-owl" />
         <div>
           <div className="eyebrow">About us</div>
           <h1>Éclair means <em>a flash.</em></h1>
@@ -81,7 +81,6 @@ export default function About() {
           <Link to="/signin?mode=signup" className="btn white lg">Get started <ArrowRight /></Link>
         </section>
       )}
-      <p className="about-credit">Our mascot photo is "Copernicus, Polar Bear Cub" by <a href="https://www.flickr.com/people/37660097@N08" target="_blank" rel="noreferrer">thepeachpeddler</a>, used under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>. We cropped it and added the book.</p>
     </div>
   )
 }
