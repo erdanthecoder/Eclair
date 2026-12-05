@@ -41,7 +41,7 @@ export default function GoPlus() {
 
   async function join() {
     if (!profile) return
-    const { error } = await supabase.from('edu_support_tickets').insert({ user_id: profile.id, subject: 'Go+ waitlist', message: 'I would like early access to Éclair Go+.' })
+    const { error } = await supabase.from('edu_support_tickets').insert({ user_id: profile.id, subject: 'Go+ waitlist', message: 'I would like early access to Tədqiqat Go+.' })
     if (error) return toast(errMsg(error), 'error')
     setWaiting(true); toast("You're on the Go+ waitlist ✦")
   }
@@ -54,7 +54,7 @@ export default function GoPlus() {
         <div style={{ position: 'relative' }}>
           <div className="gp-logo">✦ Go+</div>
           <h1>Your resources, reviewed faster and seen by more students.</h1>
-          <p>Éclair Go+ is for teachers and students who take creating seriously.</p>
+          <p>Tədqiqat Go+ is for teachers and students who take creating seriously.</p>
           {profile?.go_plus ? (
             <div className="row wrap">
               <span className="gp-status"><Crown size={16} /> {profile.is_owner ? 'Founder. Go+ included forever' : 'Go+ is active on your account'}</span>

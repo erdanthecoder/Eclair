@@ -19,7 +19,7 @@ export function WelcomeSplash({ name, onDone }: { name?: string; onDone: () => v
           <path d="M94.6 40.3 A40 40 0 1 1 50.3 28.4" stroke="url(#sl)" strokeWidth="8" strokeLinecap="round" fill="none" pathLength={1} />
         </svg>
         <Mascot size={140} className="splash-mascot" />
-        <h1 className="splash-title">Welcome{name ? <>, <em>{name}</em></> : <> to <em>Éclair</em></>}</h1>
+        <h1 className="splash-title">Welcome{name ? <>, <em>{name}</em></> : <> to <em>Tədqiqat</em></>}</h1>
         <p className="splash-sub">Building today's plan…</p>
       </div>
     </div>

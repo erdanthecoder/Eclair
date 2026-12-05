@@ -20,7 +20,7 @@ export function SchoolSeal({ size = 18 }: { size?: number }) {
 
 export function VerifiedSchool({ small }: { small?: boolean }) {
   return (
-    <span className={`vschool ${small ? 'sm' : ''}`} title="Éclair has checked that this is a real school">
+    <span className={`vschool ${small ? 'sm' : ''}`} title="Tədqiqat has checked that this is a real school">
       <SchoolSeal size={small ? 15 : 18} /><span>Verified school</span>
     </span>
   )

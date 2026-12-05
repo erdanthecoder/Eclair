@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-// Éclair the snow leopard. Eyes follow the pointer, blinks, wags his tail, and reacts when you tap him.
+// Bars, the Tədqiqat snow leopard. Eyes follow the pointer, blinks, wags his tail, and reacts when you tap him.
 const LINES = [
-  'Bonjour!', 'Quiz time?', 'You can do this.', 'One page at a time.', 'Flash! Got it?', 'Purr. Nice work.',
+  'Salam!', 'Quiz time?', 'You can do this.', 'One page at a time.', 'Research mode: on.', 'Purr. Nice work.',
   'Test yourself, then check.', 'Five minutes counts.', 'That tickles!', 'Snow leopards never skip revision.',
 ]
 
@@ -56,7 +56,7 @@ export default function Mascot({ size = 220, bg = false, say, className = '' }: 
   return (
     <div className={`mascot ${className}`} style={{ width: size }}>
       {line && <div className="mascot-say" key={line + happy} role="status">{line}</div>}
-      <button type="button" className={`mascot-btn ${happy ? 'joy' : ''}`} key={happy} onClick={pet} aria-label="Pet Éclair the snow leopard">
+      <button type="button" className={`mascot-btn ${happy ? 'joy' : ''}`} key={happy} onClick={pet} aria-label="Pet Bars the snow leopard">
         <svg ref={ref} viewBox="0 0 512 512" width={size} height={size} aria-hidden="true">
           <defs>
             <path id={`${uid}h`} d="M256 78 C 352 78 418 134 424 214 C 446 232 452 262 440 286 C 452 292 446 314 428 316 C 404 356 340 382 256 382 C 172 382 108 356 84 316 C 66 314 60 292 72 286 C 60 262 66 232 88 214 C 94 134 160 78 256 78 Z" />
@@ -128,7 +128,7 @@ export default function Mascot({ size = 220, bg = false, say, className = '' }: 
             <path d="M256 370 L256 512" stroke="#C9D6EC" strokeWidth="5" />
             <text x="160" y="412" textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fontSize="31" fill="#1B2547" transform="rotate(4 160 406)">Resources</text>
             <g stroke="#C9D6EC" strokeWidth="8" strokeLinecap="round" transform="rotate(4 152 444)"><path d="M90 436 L218 436" /><path d="M90 458 L196 458" /></g>
-            <path className="m-bolt" d="M364 384 L334 436 L358 436 L346 478 L390 420 L364 420 L380 384 Z" fill="#FFC531" stroke="#E8A500" strokeWidth="4" strokeLinejoin="round" />
+            <g className="m-bolt"><circle cx="356" cy="420" r="30" fill="#DDF3FF" stroke="#1B2547" strokeWidth="9" /><path d="M342 410 a 16 16 0 0 1 16 -12" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" fill="none" /><path d="M378 444 L404 470" stroke="#1B2547" strokeWidth="14" strokeLinecap="round" /><path d="M380 446 L402 468" stroke="#FF8A1F" strokeWidth="7" strokeLinecap="round" /></g>
           </g>
 
           <g className="m-paws">

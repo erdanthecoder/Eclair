@@ -2,7 +2,7 @@ import Mascot from '../components/Mascot'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, ChevronRight, Plus, Trash2, Flame, Layers, PenLine, BookOpen, NotebookPen, Timer, AlertTriangle, Compass, Target, Lock,
-  Trophy, Zap, Brain, Award, GraduationCap, PencilRuler, Library, Medal, ScrollText } from 'lucide-react'
+  Trophy, Zap, Brain, Award, GraduationCap, PencilRuler, Medal, ScrollText } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase, errMsg } from '../lib/supabase'
 import { dueCount } from '../lib/api'
@@ -179,80 +179,85 @@ export default function Home() {
   const hello = hour < 5 ? 'Still up' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'
   const first = profile?.display_name.split(' ')[0]
 
-  return (
-    <div className="home">
-      <header className="home-head">
-        <div>
-          <div className="home-date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1 className="home-hello">{hello}, {first}.</h1>
-          <p className="home-line">
-            {doneCount === tasks.length && tasks.length > 0 ? 'Everything on today\'s list is done. Anything extra is a bonus.'
-              : doneCount === 0 ? `${tasks.length} things on your list today, worth ${left} XP.`
-              : `${doneCount} done, ${tasks.length - doneCount} to go. ${left} XP still on the table.`}
-          </p>
-        </div>
-        {nextTask && (
-          <button className="btn primary home-go" onClick={() => go(nextTask)}>
-            <span>Up next</span><b>{nextTask.title}</b><ChevronRight />
-          </button>
-        )}
-        <Mascot size={112} className="home-mascot" say={tasks.length === 0 ? undefined : doneCount === tasks.length ? 'All done! Purr.' : doneCount === 0 ? "Let's start!" : `${tasks.length - doneCount} to go!`} />
-      </header>
+  const pct = tasks.length ? doneCount / tasks.length : 0
+  const mascotLine = tasks.length === 0 ? 'Salam!' : doneCount === tasks.length ? 'All done! You were brilliant.' : doneCount === 0 ? `${tasks.length} quick wins today. Let's go!` : `${tasks.length - doneCount} to go. Keep it up!`
 
-      <section className="player" aria-label="Your progress">
-        <div className="pl-level">
-          <div className="pl-badge">{lv.level}</div>
-          <div><b>{titleOf(lv.level)}</b><span>Level {lv.level}</span></div>
+  return (
+    <div className="hm">
+      <section className="hm-hero">
+        <svg className="hm-peaks" viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 160 L0 110 L90 60 L160 100 L260 30 L360 95 L430 70 L520 120 L610 50 L700 100 L800 70 L800 160 Z" fill="rgba(255,255,255,.08)" />
+          <path d="M0 160 L0 130 L120 90 L220 125 L330 80 L450 130 L560 95 L680 135 L800 105 L800 160 Z" fill="rgba(255,255,255,.1)" />
+        </svg>
+        <div className="hm-hero-main">
+          <div className="hm-date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1 className="hm-hello">{hello}, {first}!</h1>
+          <p className="hm-line">
+            {doneCount === tasks.length && tasks.length > 0 ? "Today's list is done. Anything more is a bonus."
+              : doneCount === 0 ? `${tasks.length} things to do today, worth ${left} XP.`
+              : `${doneCount} done, ${tasks.length - doneCount} to go. ${left} XP left to win.`}
+          </p>
+          <div className="hm-cta">
+            {nextTask
+              ? <button className="hm-go" onClick={() => go(nextTask)}><span>{doneCount ? 'Keep going' : 'Start'}</span><b>{nextTask.title}</b><ChevronRight /></button>
+              : <Link className="hm-go" to="/discover" viewTransition><span>Explore</span><b>Find something new to learn</b><ChevronRight /></Link>}
+          </div>
+          <div className="hm-stats">
+            <div className={`hm-stat streak ${act.streak ? 'lit' : ''}`}><Flame /><div><b>{act.streak}</b><small>{act.streak === 1 ? 'day streak' : 'day streak'}</small></div></div>
+            <div className="hm-stat goal">
+              <svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" className="r-bg" /><circle cx="18" cy="18" r="15" className="r-fg" strokeDasharray={`${goalPct * 94.2} 94.2`} /></svg>
+              <div><b>{Math.min(stats.today, DAILY_GOAL)}/{DAILY_GOAL}</b><small>XP today</small></div>
+            </div>
+            <div className="hm-stat level">
+              <span className="hm-lv">{lv.level}</span>
+              <div className="hm-lvbar"><b>{titleOf(lv.level)}</b><span><i style={{ width: `${lv.progress * 100}%` }} /></span><small>{lv.toNext} XP to level {lv.level + 1}</small></div>
+            </div>
+          </div>
         </div>
-        <div className="pl-bar">
-          <div className="pl-bar-top"><span>{stats.xp.toLocaleString()} XP</span><span>{lv.toNext} to level {lv.level + 1}</span></div>
-          <div className="pl-track"><i style={{ width: `${lv.progress * 100}%` }} /></div>
-        </div>
-        <div className="pl-goal" title="Daily goal">
-          <svg viewBox="0 0 36 36" width="44" height="44"><circle cx="18" cy="18" r="15" className="pg-bg" /><circle cx="18" cy="18" r="15" className="pg-fg" strokeDasharray={`${goalPct * 94.2} 94.2`} /></svg>
-          <div><b>{Math.min(stats.today, DAILY_GOAL)}/{DAILY_GOAL}</b><span>today's goal</span></div>
-        </div>
-        <div className="pl-streak"><Flame className={act.streak ? 'lit' : ''} /><div><b>{act.streak}</b><span>{act.streak === 1 ? 'day' : 'days'} in a row</span></div></div>
+        <Mascot size={230} className="hm-mascot" say={mascotLine} />
       </section>
 
-      <div className="home-cols">
-        <section className="todo" aria-label="Today's tasks">
-          <div className="todo-head">
-            <h2>Today</h2>
-            <span>{doneCount} of {tasks.length}</span>
-          </div>
-          <ol className="todo-list">
-            {tasks.map(t => {
+      <div className="hm-grid">
+        <section className="hm-card hm-today" aria-label="Today's tasks">
+          <header className="hm-card-head">
+            <div><h2>Today's path</h2><p>{doneCount} of {tasks.length} done</p></div>
+            <div className="hm-today-bar" aria-hidden="true"><i style={{ width: `${pct * 100}%` }} /></div>
+          </header>
+          <ol className="hm-path">
+            {tasks.map((t, i) => {
               const Icon = t.icon
+              const tone = ['blue', 'orange', 'green', 'purple', 'pink', 'teal'][i % 6]
               return (
-                <li key={t.id} className={t.done ? 'done' : ''}>
-                  <button className="todo-check" onClick={() => tick(t.id)} aria-label={t.done ? 'Mark as not done' : 'Mark as done'} aria-pressed={t.done}>{t.done && <Check />}</button>
-                  <button className="todo-main" onClick={() => go(t)}>
-                    <span className="todo-title"><Icon /> {t.title}</span>
-                    <span className="todo-sub">{t.sub}</span>
-                    {t.progress && !t.done && t.progress[0] > 0 && <span className="todo-prog"><i style={{ width: `${t.progress[0] / t.progress[1] * 100}%` }} /><em>{t.progress[0]} of {t.progress[1]}</em></span>}
+                <li key={t.id} className={`${t.done ? 'done' : ''} ${t === nextTask ? 'now' : ''}`}>
+                  <button className={`hm-node ${tone}`} onClick={() => tick(t.id)} aria-label={t.done ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`} aria-pressed={t.done}>
+                    {t.done ? <Check /> : <Icon />}
                   </button>
-                  <span className="todo-xp">+{t.xp}</span>
+                  <button className="hm-task" onClick={() => go(t)}>
+                    <span className="hm-task-title">{t.title}</span>
+                    <span className="hm-task-sub">{t.sub}</span>
+                    {t.progress && !t.done && t.progress[0] > 0 && <span className="hm-task-prog"><i style={{ width: `${t.progress[0] / t.progress[1] * 100}%` }} /><em>{t.progress[0]} of {t.progress[1]}</em></span>}
+                  </button>
+                  <span className="hm-xp">+{t.xp} XP</span>
                 </li>
               )
             })}
           </ol>
-          <p className="todo-foot">Tasks tick themselves when you do them. You can tick them by hand too.</p>
+          <p className="hm-foot">Tasks tick themselves when you do them. Tap a circle to tick one by hand.</p>
         </section>
 
-        <aside className="home-side">
-          <section className="side-block">
-            <div className="side-head"><h2>Carry on</h2><Link to="/library" viewTransition>Library <ChevronRight /></Link></div>
+        <aside className="hm-side">
+          <section className="hm-card">
+            <header className="hm-card-head"><h2>Carry on</h2><Link to="/library" viewTransition className="hm-more">Library <ChevronRight /></Link></header>
             {topics.length === 0 ? (
-              <p className="side-empty">Topics you open will show up here with how well you know them. <Link to="/discover" viewTransition>Find one in Discover</Link>.</p>
+              <p className="hm-empty">Topics you open show up here with how well you know them. <Link to="/discover" viewTransition>Find one in Discover</Link>.</p>
             ) : (
-              <ul className="carry">
-                {topics.slice(0, 5).map(({ r, mv, next }) => (
+              <ul className="hm-carry">
+                {topics.slice(0, 4).map(({ r, mv, next }) => (
                   <li key={r.id}>
                     <Link to={`/r/${r.id}${STEP_MODE[next.id]}`} viewTransition>
-                      <span className="carry-top"><b>{r.title}</b><em className={`stage-${mv.stage.tone}`}>{mv.pct}%</em></span>
-                      <span className="carry-bar"><i className={`stage-${mv.stage.tone}`} style={{ width: `${Math.max(mv.pct, 3)}%` }} /></span>
-                      <span className="carry-next">{r.subject}<span className="sep" />{next.id === 'mastered' ? 'Mastered' : `Next: ${next.label.toLowerCase()}`}</span>
+                      <svg viewBox="0 0 36 36" width="46" height="46" className={`hm-ring stage-${mv.stage.tone}`}><circle cx="18" cy="18" r="15" className="r-bg" /><circle cx="18" cy="18" r="15" className="r-fg" strokeDasharray={`${Math.max(mv.pct, 2) / 100 * 94.2} 94.2`} /><text x="18" y="22" textAnchor="middle">{mv.pct}</text></svg>
+                      <span><b>{r.title}</b><small>{r.subject}, {next.id === 'mastered' ? 'mastered' : `next: ${next.label.toLowerCase()}`}</small></span>
+                      <ChevronRight className="hm-chev" />
                     </Link>
                   </li>
                 ))}
@@ -261,23 +266,23 @@ export default function Home() {
           </section>
 
           {school && (
-            <section className="side-block">
-              <div className="side-head"><h2>This week's league</h2><Link to={`/org?o=${school.org.id}`} viewTransition>{school.org.verified && <SchoolSeal size={14} />} {school.org.name} <ChevronRight /></Link></div>
-              {school.rows.length === 0 ? <p className="side-empty">No students in the league yet.</p> : (() => {
+            <section className="hm-card hm-league">
+              <header className="hm-card-head"><h2><Trophy /> League</h2><Link to={`/org?o=${school.org.id}`} viewTransition className="hm-more">{school.org.verified && <SchoolSeal size={14} />} {school.org.name} <ChevronRight /></Link></header>
+              {school.rows.length === 0 ? <p className="hm-empty">No students in the league yet.</p> : (() => {
                 const i = school.rows.findIndex(r => r.id === profile?.id)
-                const near = i < 0 ? school.rows.slice(0, 3) : school.rows.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 3)
                 const start = i < 0 ? 0 : Math.max(0, i - 1)
+                const near = school.rows.slice(start, start + 3)
                 return (
-                  <ol className="mini-league">
-                    {near.map((r, k) => <li key={r.id} className={r.id === profile?.id ? 'me' : ''}><span>{start + k + 1}</span><b>{r.id === profile?.id ? 'You' : r.name}</b><em>{r.xp} XP</em></li>)}
+                  <ol className="hm-league-list">
+                    {near.map((r, k) => <li key={r.id} className={r.id === profile?.id ? 'me' : ''}><span className={`pos p${start + k + 1}`}>{start + k + 1}</span><b>{r.id === profile?.id ? 'You' : r.name}</b><em>{r.xp} XP</em></li>)}
                   </ol>
                 )
               })()}
             </section>
           )}
 
-          <section className="side-block">
-            <div className="side-head"><h2>Exams</h2><button className="linkish" onClick={() => setShowExam(s => !s)}><Plus /> Add</button></div>
+          <section className="hm-card">
+            <header className="hm-card-head"><h2>Exams</h2><button className="hm-more" onClick={() => setShowExam(s => !s)}><Plus /> Add</button></header>
             {showExam && (
               <form className="stack" style={{ gap: 8 }} onSubmit={addExam}>
                 <select className="input" value={ex.subject} onChange={e => setEx({ ...ex, subject: e.target.value })}>{SUBJECTS.map(s => <option key={s}>{s}</option>)}</select>
@@ -286,13 +291,13 @@ export default function Home() {
                 <button className="btn primary" style={{ alignSelf: 'flex-start' }}>Save exam</button>
               </form>
             )}
-            {exams.length === 0 && !showExam && <p className="side-empty">Add an exam date and your tasks start leaning towards it.</p>}
+            {exams.length === 0 && !showExam && <p className="hm-empty">Add an exam date and your tasks start leaning towards it.</p>}
             {exams.map(e => {
               const d = daysUntil(e.exam_date)
               return (
-                <div key={e.id} className="exam-line">
-                  <span className={`exam-d ${d <= 7 ? 'soon' : ''}`}>{d}<small>{d === 1 ? 'day' : 'days'}</small></span>
-                  <span className="exam-what"><b>{e.title}</b><small>{e.subject}, {new Date(e.exam_date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span>
+                <div key={e.id} className="hm-exam">
+                  <span className={`hm-exam-d ${d <= 7 ? 'soon' : ''}`}><b>{d}</b><small>{d === 1 ? 'day' : 'days'}</small></span>
+                  <span className="hm-exam-what"><b>{e.title}</b><small>{e.subject}, {new Date(e.exam_date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span>
                   <button className="btn ghost sm" onClick={() => delExam(e.id)} aria-label="Remove exam"><Trash2 /></button>
                 </div>
               )
@@ -301,50 +306,48 @@ export default function Home() {
         </aside>
       </div>
 
-      <div className="home-duo">
-        <section className="home-section">
-          <div className="side-head"><h2>Subjects</h2><span className="muted-sm">from your quiz results, fades if you stop practising</span></div>
-          {subjects.length === 0 ? <p className="side-empty">Do a quiz and your subjects show up here, strongest first.</p> : (
-          <div className="subj-list">
-            {subjects.slice(0, 8).map(s => (
-              <Link key={s.subject} className="subj" viewTransition to={s.lastResource ? `/r/${s.lastResource.id}?mode=quiz` : `/discover?subject=${encodeURIComponent(s.subject)}`}>
-                <span className="subj-name">{s.subject}</span>
-                <span className="subj-track"><i style={{ width: `${Math.round(s.strength * 100)}%` }} className={s.strength >= .75 ? 'good' : s.strength >= .45 ? 'mid' : 'low'} /></span>
-                <span className="subj-pct">{Math.round(s.strength * 100)}%</span>
-              </Link>
-            ))}
-          </div>
+      <div className="hm-grid hm-grid-even">
+        <section className="hm-card">
+          <header className="hm-card-head"><h2>Subjects</h2><span className="hm-note">From your quiz results</span></header>
+          {subjects.length === 0 ? <p className="hm-empty">Do a quiz and your subjects show up here, strongest first.</p> : (
+            <div className="hm-subjects">
+              {subjects.slice(0, 6).map(s => {
+                const v = Math.round(s.strength * 100)
+                return (
+                  <Link key={s.subject} className="hm-subj" viewTransition to={s.lastResource ? `/r/${s.lastResource.id}?mode=quiz` : `/discover?subject=${encodeURIComponent(s.subject)}`}>
+                    <span className="hm-subj-top"><b>{s.subject}</b><em>{v}%</em></span>
+                    <span className="hm-subj-bar"><i className={v >= 75 ? 'good' : v >= 45 ? 'mid' : 'low'} style={{ width: `${Math.max(v, 3)}%` }} /></span>
+                  </Link>
+                )
+              })}
+            </div>
           )}
         </section>
-      <section className="home-section">
-        <div className="side-head"><h2>Last 18 weeks</h2><Link to="/library" viewTransition className="muted-sm"><Library size={14} /> {act.weekMinutes} min this week</Link></div>
-        <div className="heat" aria-label="Study activity over the last 18 weeks">
-          {act.cells.map((c, i) => <i key={i} data-l={c.level} title={c.date.toDateString()} />)}
-        </div>
-        <div className="heat-foot">
-          <span>{activeDays === 0 ? 'Nothing yet. One quiz lights up a square.' : `You studied on ${activeDays} ${activeDays === 1 ? 'day' : 'days'}.`}</span>
-          <span className="heat-key">Less <i data-l="0" /><i data-l="1" /><i data-l="2" /><i data-l="3" /><i data-l="4" /> More</span>
-        </div>
-      </section>
+        <section className="hm-card">
+          <header className="hm-card-head"><h2>Last 18 weeks</h2><span className="hm-note">{act.weekMinutes} min this week</span></header>
+          <div className="hm-heat" aria-label="Study activity over the last 18 weeks">
+            {act.cells.map((c, i) => <i key={i} data-l={c.level} title={c.date.toDateString()} />)}
+          </div>
+          <p className="hm-note hm-heat-foot">{activeDays === 0 ? 'Nothing yet. One quiz lights up a square.' : `You studied on ${activeDays} ${activeDays === 1 ? 'day' : 'days'}.`}</p>
+        </section>
       </div>
 
-      <section className="home-section">
-        <div className="side-head"><h2>Badges</h2><button className="linkish" onClick={() => setAllBadges(v => !v)}>{allBadges ? 'Show fewer' : `${earned} of ${badges.length} earned, see all`}</button></div>
-        <div className="badges">
-          {shownBadges.map(b => {
+      <section className="hm-card">
+        <header className="hm-card-head"><h2>Badges</h2><button className="hm-more" onClick={() => setAllBadges(v => !v)}>{allBadges ? 'Show fewer' : `${earned} of ${badges.length}, see all`}</button></header>
+        <div className="hm-badges">
+          {shownBadges.map((b, i) => {
             const Icon = BADGE_ICON[b.id] ?? Award
             return (
-              <div key={b.id} className={`badge-tile ${b.unlocked ? 'won' : ''}`} title={b.desc}>
-                <span className="bt-icon">{b.unlocked ? <Icon /> : <Lock />}</span>
+              <div key={b.id} className={`hm-badge ${b.unlocked ? `won t${i % 5}` : ''}`} title={b.desc}>
+                <span className="hm-medal">{b.unlocked ? <Icon /> : <Lock />}</span>
                 <b>{b.title}</b>
                 <small>{b.unlocked ? b.desc : `${b.current} of ${b.goal}`}</small>
-                {!b.unlocked && <span className="bt-prog"><i style={{ width: `${Math.min(100, b.current / b.goal * 100)}%` }} /></span>}
+                {!b.unlocked && <span className="hm-badge-bar"><i style={{ width: `${Math.min(100, b.current / b.goal * 100)}%` }} /></span>}
               </div>
             )
           })}
         </div>
       </section>
-
     </div>
   )
 }

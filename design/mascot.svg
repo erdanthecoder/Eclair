@@ -82,7 +82,7 @@
   <g stroke="#C9D6EC" stroke-width="8" stroke-linecap="round" transform="rotate(4 152 444)">
     <path d="M90 436 L218 436"/><path d="M90 458 L196 458"/>
   </g>
-  <path d="M364 384 L334 436 L358 436 L346 478 L390 420 L364 420 L380 384 Z" fill="#FFC531" stroke="#E8A500" stroke-width="4" stroke-linejoin="round"/>
+  <g class="m-bolt"><circle cx="356" cy="420" r="30" fill="#DDF3FF" stroke="#1B2547" stroke-width="9" /><path d="M342 410 a 16 16 0 0 1 16 -12" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" /><path d="M378 444 L404 470" stroke="#1B2547" stroke-width="14" stroke-linecap="round" /><path d="M380 446 L402 468" stroke="#FF8A1F" stroke-width="7" stroke-linecap="round" /></g>
 
   <!-- paws with spots -->
   <circle cx="78" cy="346" r="36" fill="#F6F8FC"/>

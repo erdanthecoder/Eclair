@@ -31,15 +31,15 @@ export function PublicLayout() {
         <div className="pub-foot-in">
           <div className="stack" style={{ gap: 8, maxWidth: 320 }}>
             <Link to="/" className="brand"><Brand size={32} /></Link>
-            <span className="faint">Éclair, French for a flash of lightning: the moment it clicks. Made for students who want to understand, not just memorise.</span>
+            <span className="faint">Tədqiqat means research: looking closely until it clicks. Made for students who want to understand, not just memorise.</span>
           </div>
           <div className="pub-foot-cols">
-            <div><b>Éclair</b><Link to="/">Home</Link><Link to="/about">About</Link><Link to="/signin?mode=signup">Create account</Link></div>
+            <div><b>Tədqiqat</b><Link to="/">Home</Link><Link to="/about">About</Link><Link to="/signin?mode=signup">Create account</Link></div>
             <div><b>For you</b><Link to="/about#students">Students</Link><Link to="/about#teachers">Teachers</Link><Link to="/about#faq">FAQ</Link></div>
             <div><b>Legal</b><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></div>
           </div>
         </div>
-        <div className="faint" style={{ textAlign: 'center', padding: '18px 0 6px' }}>© {new Date().getFullYear()} Éclair. Made with care for students everywhere</div>
+        <div className="faint" style={{ textAlign: 'center', padding: '18px 0 6px' }}>© {new Date().getFullYear()} Tədqiqat. Made with care for students everywhere</div>
       </footer>
     </div>
   )

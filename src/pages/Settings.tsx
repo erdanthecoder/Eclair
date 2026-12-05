@@ -22,7 +22,7 @@ export default function Settings() {
   const tab = (sp.get('tab') as Tab) || 'profile'
   const NAV: [Tab, string, typeof User][] = [
     ['profile', 'Profile', User], ['security', 'Security', ShieldCheck], ['badges', 'Badges & verification', BadgeCheck],
-    ['goplus', 'Éclair Go+', Zap], ['appearance', 'Modes', Palette],
+    ['goplus', 'Tədqiqat Go+', Zap], ['appearance', 'Modes', Palette],
   ]
   return (
     <>
@@ -132,7 +132,7 @@ function SecuritySettings() {
   async function startEnroll() {
     // clean up abandoned attempts first
     for (const f of factors.filter(f => f.status === 'unverified')) await supabase.auth.mfa.unenroll({ factorId: f.id })
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Authenticator ${new Date().toLocaleDateString()}`, issuer: 'Éclair' })
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Authenticator ${new Date().toLocaleDateString()}`, issuer: 'Tədqiqat' })
     if (error) return toast(errMsg(error), 'error')
     setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
   }
@@ -195,7 +195,7 @@ function SecuritySettings() {
       </form>
       <div className="card stack">
         <h2 style={{ margin: 0 }}>Sessions</h2>
-        <p className="faint" style={{ margin: 0 }}>Lost a device? Sign out of Éclair everywhere.</p>
+        <p className="faint" style={{ margin: 0 }}>Lost a device? Sign out of Tədqiqat everywhere.</p>
         <button className="btn danger" style={{ alignSelf: 'flex-start' }} onClick={() => supabase.auth.signOut({ scope: 'global' })}><LogOut /> Sign out of all devices</button>
       </div>
     </>
@@ -247,7 +247,7 @@ function GoPlus() {
   const { profile } = useAuth()
   return (
     <div className="goplus-card stack">
-      <div className="row between wrap"><h2 style={{ margin: 0, color: '#fff' }}>✦ Éclair Go+</h2>{profile?.go_plus ? <span className="chip">Active</span> : <span className="chip">Coming soon</span>}</div>
+      <div className="row between wrap"><h2 style={{ margin: 0, color: '#fff' }}>✦ Tədqiqat Go+</h2>{profile?.go_plus ? <span className="chip">Active</span> : <span className="chip">Coming soon</span>}</div>
       <p style={{ color: 'rgba(255,255,255,.85)', margin: 0 }}>For creators who take their resources seriously.</p>
       <div className="stack" style={{ gap: 8 }}>
         <div className="row"><Zap size={18} /> Priority review: resources checked in <b>&nbsp;1–3 days&nbsp;</b> (standard is 4–7)</div>
@@ -265,7 +265,7 @@ function Appearance() {
   return (
     <>
       <div className="card stack">
-        <div><h2 style={{ margin: 0 }}>Look</h2><p className="faint" style={{ margin: 0 }}>Pick how Éclair feels. Changes instantly on this device.</p></div>
+        <div><h2 style={{ margin: 0 }}>Look</h2><p className="faint" style={{ margin: 0 }}>Pick how Tədqiqat feels. Changes instantly on this device.</p></div>
         <ModeSwatches value={mode} onPick={m => { setM(m); setMode(m) }} />
       </div>
       <div className="card stack">
@@ -326,7 +326,7 @@ function AboutCard() {
     <div className="card stack">
       <div className="row between wrap"><h2 style={{ margin: 0 }}>About you</h2><span className="chip">Locked</span></div>
       <dl className="about-dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="faint" style={{ margin: 0 }}>Something wrong? <Link to="/support">Ask Éclair support</Link> to change it.</p>
+      <p className="faint" style={{ margin: 0 }}>Something wrong? <Link to="/support">Ask Tədqiqat support</Link> to change it.</p>
     </div>
   )
 }

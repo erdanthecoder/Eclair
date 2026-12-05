@@ -75,7 +75,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="aurora" aria-hidden><i /><i /><i /><i /></div>
       <div className="onb-card">
         <div className="row between">
-          <div className="row" style={{ gap: 10 }}><Logo size={34} /><b>Let's set up Éclair</b></div>
+          <div className="row" style={{ gap: 10 }}><Logo size={34} /><b>Let's set up Tədqiqat</b></div>
           <button className="btn ghost sm" onClick={skip}>Skip</button>
         </div>
         <div className="onb-steps">

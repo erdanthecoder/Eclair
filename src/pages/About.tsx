@@ -5,12 +5,12 @@ import { Heart, Lightbulb, Shield, Users, BadgeCheck, Zap, ChevronDown, ArrowRig
 import { useAuth } from '../lib/auth'
 
 const FAQ: [string, string][] = [
-  ['Is Éclair free?', 'Yes. Every student can learn, practise and revise for free. Go+ is an optional upgrade for creators who want faster reviews and extra perks.'],
+  ['Is Tədqiqat free?', 'Yes. Every student can learn, practise and revise for free. Go+ is an optional upgrade for creators who want faster reviews and extra perks.'],
   ['Who writes the resources?', 'Teachers and strong students. Every public resource is reviewed before it appears in Discover, and verified teachers get a blue check.'],
   ['Which systems do you support?', 'British (KS3, GCSE, A-Level), International (IGCSE, IB) and American (Middle & High School, AP, SAT).'],
   ['Can I make my own revision?', 'Absolutely. Create private notes, questions and flashcards that only you can see, or turn your notes into a quiz with one click.'],
   ['Is my account safe?', 'Your data is protected with database-level security, and you can switch on two-step verification with an authenticator app in Settings.'],
-  ['How do I become Teacher verified?', 'Go to Settings → Badges & verification and tell us where you teach. The Éclair team reviews every request by hand.'],
+  ['How do I become Teacher verified?', 'Go to Settings → Badges & verification and tell us where you teach. The Tədqiqat team reviews every request by hand.'],
 ]
 
 export default function About() {
@@ -20,11 +20,11 @@ export default function About() {
   return (
     <div className="about">
       <section className="about-hero">
-        <Mascot size={260} say="Bonjour! I'm Éclair. Tap me." className="about-mascot" />
+        <Mascot size={260} say="Salam! I'm Bars. Tap me." className="about-mascot" />
         <div>
           <div className="eyebrow">About us</div>
-          <h1>Éclair means <em>a flash.</em></h1>
-          <p className="land-sub">In French, an éclair is a flash of lightning, and that sudden moment something finally makes sense. We built Éclair because too many students reread their notes for hours, feel ready, and still forget everything in the exam. Real learning means testing yourself, fixing what you're sure about but wrong, and coming back at the right time.</p>
+          <h1>Tədqiqat means <em>research.</em></h1>
+          <p className="land-sub">Tədqiqat is the Azerbaijani word for research: looking closely until you really understand. Our mascot is Bars, a snow leopard from the mountains. We built Tədqiqat because too many students reread their notes for hours, feel ready, and still forget everything in the exam. Real learning means testing yourself, fixing what you're sure about but wrong, and coming back at the right time.</p>
         </div>
       </section>
 

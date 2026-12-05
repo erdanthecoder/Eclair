@@ -1,4 +1,4 @@
-// Quickzy (quickzy.web.app) plays Éclair questions and flashcards as games.
+// Quickzy (quickzy.web.app) plays Tədqiqat questions and flashcards as games.
 // Everything goes in the link after "#", so nothing is uploaded and no Quickzy account is needed.
 import { extractPairs, type Pair } from './autogen'
 

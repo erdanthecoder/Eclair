@@ -44,7 +44,7 @@ export async function signInWithPasskey(): Promise<boolean> {
 export async function signInWithCard(code: string): Promise<{ name: string; school: string }> {
   const { data, error } = await supabase.functions.invoke('seat-signin', { body: { code } })
   if (error) {
-    let msg = 'Could not reach Éclair. Check your internet.'
+    let msg = 'Could not reach Tədqiqat. Check your internet.'
     try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error } catch { /* keep */ }
     throw new Error(msg)
   }

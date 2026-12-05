@@ -15,7 +15,7 @@ function Shell({ title, children }: { title: React.ReactNode; children: React.Re
 export function Privacy() {
   return (
     <Shell title={<>Privacy <em>Policy</em></>}>
-      <p>Éclair ("we") helps students learn and revise. This page explains what we collect, why, and the choices you have. We keep it short and plain on purpose.</p>
+      <p>Tədqiqat ("we") helps students learn and revise. This page explains what we collect, why, and the choices you have. We keep it short and plain on purpose.</p>
       <h2>What we collect</h2>
       <ul>
         <li><b>Account details:</b> your name and email address. If you sign in with Google, we receive your name, email address and profile picture from Google.</li>
@@ -26,27 +26,27 @@ export function Privacy() {
       <h2>How we use it</h2>
       <ul>
         <li>To run your account and show your resources, plan, memory map and progress.</li>
-        <li>To review public resources and keep Éclair safe and useful.</li>
+        <li>To review public resources and keep Tədqiqat safe and useful.</li>
         <li>To answer your support messages.</li>
       </ul>
       <p>We do <b>not</b> sell your data, show ads, or use your private notes for advertising.</p>
       <h2>Who can see what</h2>
       <ul>
         <li><b>Private</b> resources and your study activity are visible only to you.</li>
-        <li><b>Published</b> resources, your display name, picture, bio and badges are visible to signed-in Éclair users.</li>
-        <li>The Éclair team can see what is needed to review public resources and answer support requests.</li>
+        <li><b>Published</b> resources, your display name, picture, bio and badges are visible to signed-in Tədqiqat users.</li>
+        <li>The Tədqiqat team can see what is needed to review public resources and answer support requests.</li>
       </ul>
       <h2>Services we use</h2>
-      <p>Éclair is built on trusted providers who process data on our behalf: <b>Supabase</b> (accounts, database and file storage), <b>Google Firebase</b> (Google sign-in and website hosting) and <b>GitHub</b> (website hosting).</p>
+      <p>Tədqiqat is built on trusted providers who process data on our behalf: <b>Supabase</b> (accounts, database and file storage), <b>Google Firebase</b> (Google sign-in and website hosting) and <b>GitHub</b> (website hosting).</p>
       <h2>Security</h2>
       <p>Data is sent over encrypted connections and protected by database-level access rules. You can turn on two-step verification with an authenticator app in Settings → Security.</p>
       <h2>Your choices</h2>
       <ul>
         <li>Edit your profile and delete your resources at any time.</li>
-        <li>Ask us to export or delete your account and data through <Link to="/support">Éclair Support</Link> (when signed in).</li>
+        <li>Ask us to export or delete your account and data through <Link to="/support">Tədqiqat Support</Link> (when signed in).</li>
       </ul>
       <h2>Young learners</h2>
-      <p>If you are under 13, or under the minimum age for online services in your country, please use Éclair only with a parent's or guardian's permission.</p>
+      <p>If you are under 13, or under the minimum age for online services in your country, please use Tədqiqat only with a parent's or guardian's permission.</p>
       <h2>Changes</h2>
       <p>If we change this policy, we will update the date at the top of this page.</p>
     </Shell>
@@ -56,7 +56,7 @@ export function Privacy() {
 export function Terms() {
   return (
     <Shell title={<>Terms of <em>Use</em></>}>
-      <p>Welcome to Éclair. By using it, you agree to these simple rules.</p>
+      <p>Welcome to Tədqiqat. By using it, you agree to these simple rules.</p>
       <h2>Your account</h2>
       <ul>
         <li>Keep your login safe. You are responsible for activity on your account.</li>
@@ -64,7 +64,7 @@ export function Terms() {
       </ul>
       <h2>Your content</h2>
       <ul>
-        <li>You own what you create. By publishing a resource, you allow Éclair to show it to other users.</li>
+        <li>You own what you create. By publishing a resource, you allow Tədqiqat to show it to other users.</li>
         <li>Only upload content you have the right to share. Respect copyright: don't upload whole books or materials you don't have permission to share.</li>
         <li>Public resources are reviewed and may be declined or removed if they are inaccurate, unsafe or break these rules.</li>
       </ul>
@@ -74,12 +74,12 @@ export function Terms() {
         <li>Reviews should be honest and about the resource, not the person.</li>
       </ul>
       <h2>Badges and Go+</h2>
-      <p>Teacher verified, Verified creator and Go+ badges are given at Éclair's discretion and can be removed if misused. Paid features, when they launch, will have their own clear terms.</p>
+      <p>Teacher verified, Verified creator and Go+ badges are given at Tədqiqat's discretion and can be removed if misused. Paid features, when they launch, will have their own clear terms.</p>
       <h2>No guarantees</h2>
-      <p>We work hard to make Éclair accurate and reliable, but it is provided "as is". Always check important information with your teachers and official exam materials.</p>
+      <p>We work hard to make Tədqiqat accurate and reliable, but it is provided "as is". Always check important information with your teachers and official exam materials.</p>
       <h2>Changes</h2>
       <p>We may update these terms. If we do, we'll change the date at the top of this page.</p>
-      <p>Questions? Visit the <Link to="/about">About</Link> page or contact <Link to="/support">Éclair Support</Link>.</p>
+      <p>Questions? Visit the <Link to="/about">About</Link> page or contact <Link to="/support">Tədqiqat Support</Link>.</p>
     </Shell>
   )
 }

@@ -1,4 +1,4 @@
-// Éclair "smart" engine — pure functions over the learner's own data.
+// Tədqiqat "smart" engine — pure functions over the learner's own data.
 // No black box: every number shown in the UI can be explained from these formulas.
 
 export type AttemptRow = {

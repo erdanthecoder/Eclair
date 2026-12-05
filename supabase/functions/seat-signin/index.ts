@@ -1,5 +1,5 @@
 // Sign in with the code printed on a student ID card.
-// The first time a code is used, an Éclair account is made for that student and they join their school and class.
+// The first time a code is used, a Tədqiqat account is made for that student and they join their school and class.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const cors = {

@@ -76,7 +76,7 @@ export function AboutYou() {
 
         <div className="about-body" key={step}>
           {step === 'role' && <>
-            <h1>{first ? `${first}, who` : 'Who'} are you on Éclair?</h1>
+            <h1>{first ? `${first}, who` : 'Who'} are you on Tədqiqat?</h1>
             <p className="muted">So we can show you the right things. Pick the one that fits best.</p>
             <div className="about-roles">
               {ROLES.map(r => (
@@ -89,7 +89,7 @@ export function AboutYou() {
 
           {step === 'age' && <>
             <h1>How old are you?</h1>
-            <p className="muted">{cardUser ? 'Your teacher made your account. This keeps Éclair right for your age.' : 'This keeps Éclair right for your age. Only you and Éclair can see it.'}</p>
+            <p className="muted">{cardUser ? 'Your teacher made your account. This keeps Tədqiqat right for your age.' : 'This keeps Tədqiqat right for your age. Only you and Tədqiqat can see it.'}</p>
             <div className="about-ages">
               {AGES.map(a => (
                 <button key={a.id} className={`about-age ${age === a.id ? 'on' : ''}`} onClick={() => setAge(a.id)} aria-pressed={age === a.id}>{a.t}</button>
@@ -115,7 +115,7 @@ export function AboutYou() {
 
           {step === 'school' && <>
             <h1>Where do you {role === 'teacher' ? 'teach' : 'work'}?</h1>
-            <p className="muted">The name of your school or college. You can set it up on Éclair afterwards.</p>
+            <p className="muted">The name of your school or college. You can set it up on Tədqiqat afterwards.</p>
             <input className="input about-input" autoFocus maxLength={120} value={school} onChange={e => setSchool(e.target.value)} onKeyDown={e => e.key === 'Enter' && next()} placeholder="Riverside Academy" />
           </>}
 
@@ -124,7 +124,7 @@ export function AboutYou() {
             <p className="muted">Optional. It helps us show the right courses and dates.</p>
             <input className="input about-input" list="about-countries" maxLength={60} value={country} onChange={e => setCountry(e.target.value)} onKeyDown={e => e.key === 'Enter' && next()} placeholder="Start typing" />
             <datalist id="about-countries">{COUNTRIES.map(c => <option key={c} value={c} />)}</datalist>
-            <p className="faint about-lock"><Lock size={13} /> Your role and age can't be changed later without asking Éclair, so check them before you finish.</p>
+            <p className="faint about-lock"><Lock size={13} /> Your role and age can't be changed later without asking Tədqiqat, so check them before you finish.</p>
           </>}
         </div>
 

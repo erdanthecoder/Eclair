@@ -45,7 +45,7 @@ export function CommandPalette() {
       { id: 'lib', label: 'My Resources', icon: Library, run: go('/library'), group: 'Go to' },
       { id: 'set', label: 'Settings', icon: Settings, run: go('/settings'), group: 'Go to' },
       { id: 'gp', label: 'Go+', icon: Zap, run: go('/goplus'), group: 'Go to' },
-      { id: 'sup', label: 'Éclair Support', icon: LifeBuoy, run: go('/support'), group: 'Go to' },
+      { id: 'sup', label: 'Tədqiqat Support', icon: LifeBuoy, run: go('/support'), group: 'Go to' },
       { id: 'new', label: 'Create a resource', icon: Plus, run: go('/create'), group: 'Do' },
       { id: 'mix', label: 'Start Revision Mix', icon: Sparkles, run: go('/revise'), group: 'Do' },
       { id: 'exam', label: 'Add an exam date', icon: CalendarClock, run: go('/?exam=new'), group: 'Do' },
