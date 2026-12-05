@@ -20,7 +20,7 @@ export default function About() {
   return (
     <div className="about">
       <section className="about-hero">
-        <img src={`${BASE}logo.png`} alt="Éclair, a white polar bear cub holding a book called Resources" className="about-owl" />
+        <img src={`${BASE}logo.png`} alt="Éclair, a white polar bear cub reading an open book called Resources" className="about-owl" />
         <div>
           <div className="eyebrow">About us</div>
           <h1>Éclair means <em>a flash.</em></h1>
